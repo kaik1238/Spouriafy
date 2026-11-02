@@ -1,0 +1,3 @@
+class Reproductor:
+    def __init__(self, catalogo: list): ...
+    def ejecutar(self, linea: str) -> None: ... # escribe la salida del comando
