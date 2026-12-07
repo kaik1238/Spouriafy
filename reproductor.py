@@ -34,13 +34,14 @@ class Reproductor:
     la cola de peticiones y la pila de deshacer.
     """
 
-    def __init__(self, catalogo: list):
+    def __init__(self, catalogo: list, deshacer_general: bool = True):
         self.catalogo = catalogo
         self.lista = ListaDoble()
         self.actual = None
         self.historial = Pila()
         self.deshacer = Pila()
         self.peticiones = Cola()
+        self.deshacer_general = deshacer_general
 
     def _buscar_en_catalogo(self, id_cancion: str, usar_recursiva: bool = False):
         """Busca una canción por id en el catálogo ordenado mediante búsqueda binaria."""
@@ -104,6 +105,40 @@ class Reproductor:
         else:
             print(f"Comando desconocido: {comando}")
 
+    def _copiar_orden_nodos(self) -> Cola:
+        """Guarda las referencias a los nodos de la lista en su orden actual."""
+        orden = Cola()
+        nodo = self.lista.primero
+        while nodo is not None:
+            orden.encolar(nodo)
+            nodo = nodo.sig
+        return orden
+
+    def _restaurar_orden_nodos(self, orden_previo: Cola) -> None:
+        """Reenlaza los nodos existentes siguiendo el orden guardado en orden_previo."""
+        if orden_previo.es_vacia():
+            return
+        primero = orden_previo.desencolar()
+        primero.ant = None
+        anterior = primero
+        while not orden_previo.es_vacia():
+            actual = orden_previo.desencolar()
+            anterior.sig = actual
+            actual.ant = anterior
+            anterior = actual
+        anterior.sig = None
+        self.lista.primero = primero
+        self.lista.ultimo = anterior
+
+    def _nodo_en_lista(self, objetivo) -> bool:
+        """Comprueba si una referencia de nodo sigue dentro de la lista."""
+        actual = self.lista.primero
+        while actual is not None:
+            if actual is objetivo:
+                return True
+            actual = actual.sig
+        return False
+
     def _cmd_agregar(self, id_cancion: str) -> None:
         if id_cancion == "":
             print("Error: falta el id")
@@ -114,10 +149,13 @@ class Reproductor:
             return
 
         estaba_vacia = self.lista.es_vacia()
+        actual_anterior = self.actual
         nodo = self.lista.insertar_final(cancion)
         # Regla 1: la primera canción pasa a ser actual sin apilarse en el historial
         if estaba_vacia:
             self.actual = nodo
+        if self.deshacer_general:
+            self.deshacer.apilar(("AGREGAR", nodo, actual_anterior))
         print(f"Añadida: {cancion}")
 
     def _cmd_insertar(self, id_cancion: str) -> None:
@@ -130,11 +168,14 @@ class Reproductor:
             return
 
         estaba_vacia = self.lista.es_vacia()
+        actual_anterior = self.actual
         if estaba_vacia:
             nodo = self.lista.insertar_despues(None, cancion)
             self.actual = nodo
         else:
-            self.lista.insertar_despues(self.actual, cancion)
+            nodo = self.lista.insertar_despues(self.actual, cancion)
+        if self.deshacer_general:
+            self.deshacer.apilar(("INSERTAR", nodo, actual_anterior))
         print(f"Insertada tras la actual: {cancion}")
 
     def _cmd_siguiente(self) -> None:
@@ -166,7 +207,7 @@ class Reproductor:
         if nueva_actual is None:
             nueva_actual = self.actual.ant
 
-        self.deshacer.apilar((cancion_eliminada, pos))
+        self.deshacer.apilar(("ELIMINAR", cancion_eliminada, pos))
         self.lista.eliminar(self.actual)
         self.actual = nueva_actual
 
@@ -181,18 +222,61 @@ class Reproductor:
             print("Nada que deshacer")
             return
 
-        cancion, pos = self.deshacer.desapilar()
-        estaba_vacia = self.lista.es_vacia()
-        longitud = len(self.lista)
-        if pos < 0:
-            pos = 0
-        elif pos > longitud:
-            pos = longitud
+        accion = self.deshacer.desapilar()
+        tipo = accion[0]
 
-        nodo = self.lista.insertar_en(pos, cancion)
-        if estaba_vacia:
-            self.actual = nodo
-        print(f"Restaurada: {cancion} en posición {pos + 1}")
+        if tipo == "ELIMINAR":
+            cancion = accion[1]
+            pos = accion[2]
+            estaba_vacia = self.lista.es_vacia()
+            longitud = len(self.lista)
+            if pos < 0:
+                pos = 0
+            elif pos > longitud:
+                pos = longitud
+
+            nodo = self.lista.insertar_en(pos, cancion)
+            if estaba_vacia:
+                self.actual = nodo
+            print(f"Restaurada: {cancion} en posición {pos + 1}")
+        elif tipo == "AGREGAR" or tipo == "INSERTAR":
+            nodo = accion[1]
+            actual_anterior = accion[2]
+            cancion = nodo.dato
+            self.lista.eliminar(nodo)
+            self.actual = actual_anterior
+            print(f"Deshecho {tipo}: {cancion}")
+        elif tipo == "PROCESAR":
+            cantidad = accion[1]
+            actual_anterior = accion[2]
+            # Retiramos los últimos 'cantidad' nodos guardando sus canciones en una pila
+            # para devolverlas a la cola de peticiones en su orden original (FIFO).
+            pila_recuperadas = Pila()
+            for _ in range(cantidad):
+                ultimo_nodo = self.lista.ultimo
+                pila_recuperadas.apilar(ultimo_nodo.dato)
+                self.lista.eliminar(ultimo_nodo)
+            self.actual = actual_anterior
+
+            cola_posteriores = Cola()
+            while not self.peticiones.es_vacia():
+                cola_posteriores.encolar(self.peticiones.desencolar())
+            while not pila_recuperadas.es_vacia():
+                self.peticiones.encolar(pila_recuperadas.desapilar())
+            while not cola_posteriores.es_vacia():
+                self.peticiones.encolar(cola_posteriores.desencolar())
+            print(f"Deshecho PROCESAR: {cantidad} peticiones devueltas a la cola")
+        elif tipo == "INVERTIR":
+            self.lista.invertir()
+            print("Deshecho INVERTIR: orden anterior restaurado")
+        elif tipo == "ORDENAR":
+            campo = accion[1]
+            algoritmo = accion[2]
+            orden_previo = accion[3]
+            self._restaurar_orden_nodos(orden_previo)
+            if self.actual is not None and not self._nodo_en_lista(self.actual):
+                self.actual = self.lista.buscar(self.actual.dato.id)
+            print(f"Deshecho ORDENAR {campo} ({algoritmo}): orden anterior restaurado")
 
     def _cmd_ir_a(self, id_cancion: str) -> None:
         if id_cancion == "":
@@ -217,6 +301,7 @@ class Reproductor:
 
     def _cmd_procesar(self) -> None:
         contador = 0
+        actual_anterior = self.actual
         while not self.peticiones.es_vacia():
             cancion = self.peticiones.desencolar()
             estaba_vacia = self.lista.es_vacia()
@@ -224,6 +309,8 @@ class Reproductor:
             if estaba_vacia:
                 self.actual = nodo
             contador += 1
+        if self.deshacer_general and contador > 0:
+            self.deshacer.apilar(("PROCESAR", contador, actual_anterior))
         print(f"Procesadas {contador} peticiones")
 
     def _cmd_buscar_artista(self, artista: str) -> None:
@@ -260,17 +347,27 @@ class Reproductor:
             print(f"Error: campo desconocido: {campo}")
             return
 
-        if algoritmo == "INSERCION":
-            self.lista.ordenar_insercion(clave)
-        elif algoritmo == "MERGE":
-            self.lista.ordenar_merge(clave)
-        else:
+        if algoritmo != "INSERCION" and algoritmo != "MERGE":
             print(f"Error: algoritmo desconocido: {algoritmo}")
             return
+
+        orden_previo = None
+        if self.deshacer_general and len(self.lista) >= 2:
+            orden_previo = self._copiar_orden_nodos()
+
+        if algoritmo == "INSERCION":
+            self.lista.ordenar_insercion(clave)
+        else:
+            self.lista.ordenar_merge(clave)
+
+        if orden_previo is not None:
+            self.deshacer.apilar(("ORDENAR", campo, algoritmo, orden_previo))
 
         print(f"Lista ordenada por {campo} ({algoritmo})")
 
     def _cmd_invertir(self) -> None:
+        if self.deshacer_general and len(self.lista) >= 2:
+            self.deshacer.apilar(("INVERTIR",))
         self.lista.invertir()
         print("Lista invertida")
 

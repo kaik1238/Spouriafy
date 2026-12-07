@@ -493,11 +493,22 @@ class TestReproductor(unittest.TestCase):
         with open(ruta, mode="r", encoding="utf-8") as f:
             return f.read()
 
+    def _ids_lista(self, rep: Reproductor) -> list:
+        ids = []
+        nodo = rep.lista.primero
+        while nodo is not None:
+            ids.append(nodo.dato.id)
+            nodo = nodo.sig
+        return ids
+
     def test_12_casos_plan_de_pruebas(self):
         for num in range(1, 13):
             etiqueta = f"{num:02d}"
             with self.subTest(caso=etiqueta):
-                rep = Reproductor(self.catalogo)
+                if etiqueta == "05":
+                    rep = Reproductor(self.catalogo, deshacer_general=False)
+                else:
+                    rep = Reproductor(self.catalogo)
                 obtenida = self._ejecutar_fichero(rep, f"comandos_{etiqueta}.txt")
                 esperada = self._leer_esperada(f"esperada_{etiqueta}.txt")
                 self.assertEqual(obtenida, esperada)
@@ -557,6 +568,93 @@ class TestReproductor(unittest.TestCase):
             ],
         )
         self.assertIn("Comando desconocido: COMANDO_INVENTADO", salida)
+
+    def test_deshacer_general_agregar_e_insertar(self):
+        rep = Reproductor(self.catalogo)
+        self._ejecutar_lineas(rep, ["AGREGAR C002", "AGREGAR C007", "INSERTAR C001"])
+        self.assertEqual(self._ids_lista(rep), ["C002", "C001", "C007"])
+
+        s1 = self._ejecutar_lineas(rep, ["DESHACER"])
+        self.assertIn("Deshecho INSERTAR: C001", s1)
+        self.assertEqual(self._ids_lista(rep), ["C002", "C007"])
+
+        s2 = self._ejecutar_lineas(rep, ["DESHACER"])
+        self.assertIn("Deshecho AGREGAR: C007", s2)
+        self.assertEqual(self._ids_lista(rep), ["C002"])
+        self.assertEqual(rep.actual.dato.id, "C002")
+
+        s3 = self._ejecutar_lineas(rep, ["DESHACER", "DESHACER"])
+        self.assertIn("Deshecho AGREGAR: C002", s3)
+        self.assertIn("Nada que deshacer", s3)
+        self.assertTrue(rep.lista.es_vacia())
+        self.assertIsNone(rep.actual)
+
+    def test_deshacer_general_procesar_restaura_cola_y_lista(self):
+        rep = Reproductor(self.catalogo)
+        self._ejecutar_lineas(
+            rep,
+            ["AGREGAR C001", "PEDIR C002", "PEDIR C003", "PROCESAR", "PEDIR C004"],
+        )
+        self.assertEqual(self._ids_lista(rep), ["C001", "C002", "C003"])
+        self.assertEqual(len(rep.peticiones), 1)
+
+        s = self._ejecutar_lineas(rep, ["DESHACER"])
+        self.assertIn("Deshecho PROCESAR: 2 peticiones devueltas a la cola", s)
+        self.assertEqual(self._ids_lista(rep), ["C001"])
+        self.assertEqual(len(rep.peticiones), 3)
+
+        # Al procesar de nuevo deben salir en orden FIFO: C002, C003, C004
+        self._ejecutar_lineas(rep, ["PROCESAR"])
+        self.assertEqual(self._ids_lista(rep), ["C001", "C002", "C003", "C004"])
+
+    def test_deshacer_general_invertir(self):
+        rep = Reproductor(self.catalogo)
+        self._ejecutar_lineas(
+            rep,
+            ["AGREGAR C001", "AGREGAR C002", "AGREGAR C003", "SIGUIENTE", "INVERTIR"],
+        )
+        self.assertEqual(self._ids_lista(rep), ["C003", "C002", "C001"])
+        nodo_actual = rep.actual
+
+        s = self._ejecutar_lineas(rep, ["DESHACER"])
+        self.assertIn("Deshecho INVERTIR", s)
+        self.assertEqual(self._ids_lista(rep), ["C001", "C002", "C003"])
+        self.assertIs(rep.actual, nodo_actual)
+
+    def test_deshacer_general_ordenar_conserva_orden_y_actual(self):
+        rep = Reproductor(self.catalogo)
+        self._ejecutar_lineas(
+            rep,
+            ["AGREGAR C007", "AGREGAR C004", "AGREGAR C008", "SIGUIENTE", "ORDENAR duracion MERGE"],
+        )
+        self.assertEqual(self._ids_lista(rep), ["C008", "C004", "C007"])
+        nodo_c004 = rep.actual
+
+        s = self._ejecutar_lineas(rep, ["DESHACER"])
+        self.assertIn("Deshecho ORDENAR duracion (MERGE)", s)
+        self.assertEqual(self._ids_lista(rep), ["C007", "C004", "C008"])
+        self.assertIs(rep.actual, nodo_c004)
+        self.assertEqual(rep.lista.indice(rep.actual), 1)
+
+    def test_deshacer_general_ordenar_y_eliminar_combinados(self):
+        rep = Reproductor(self.catalogo)
+        self._ejecutar_lineas(
+            rep,
+            [
+                "AGREGAR C007",
+                "AGREGAR C004",
+                "AGREGAR C008",
+                "ORDENAR duracion MERGE",
+                "IR_A C004",
+                "ELIMINAR",
+                "DESHACER",
+                "IR_A C004",
+                "DESHACER",
+            ],
+        )
+        self.assertEqual(self._ids_lista(rep), ["C007", "C004", "C008"])
+        self.assertTrue(rep._nodo_en_lista(rep.actual))
+        self.assertEqual(rep.actual.dato.id, "C004")
 
 
 if __name__ == "__main__":
