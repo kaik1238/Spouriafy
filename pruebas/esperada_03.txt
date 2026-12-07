@@ -1,0 +1,18 @@
+> INSERTAR C005
+Insertada tras la actual: C005 Kilómetro cero - Nube Alta (3:18)
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> INSERTAR C001
+Insertada tras la actual: C001 Faros al norte - Los Faros (4:23)
+> SIGUIENTE
+Sonando: C001 Faros al norte - Los Faros (4:23)
+> SIGUIENTE
+Sonando: C002 Luz de marzo - Los Faros (3:32)
+> INSERTAR C008
+Insertada tras la actual: C008 Papel mojado - Kilómetro Sur (3:00)
+> MOSTRAR
+Lista (4 canciones):
+  1. C005 Kilómetro cero - Nube Alta (3:18)
+  2. C001 Faros al norte - Los Faros (4:23)
+* 3. C002 Luz de marzo - Los Faros (3:32)
+  4. C008 Papel mojado - Kilómetro Sur (3:00)

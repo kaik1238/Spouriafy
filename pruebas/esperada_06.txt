@@ -1,0 +1,8 @@
+> AGREGAR C999
+Error: C999 no existe en el catálogo
+> INSERTAR C000
+Error: C000 no existe en el catálogo
+> PEDIR C999
+Error: C999 no existe en el catálogo
+> PAUSAR
+Comando desconocido: PAUSAR

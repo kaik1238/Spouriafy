@@ -1,0 +1,22 @@
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> SIGUIENTE
+Sonando: C007 Río de invierno - Marta Solé (4:05)
+> ELIMINAR
+Eliminada: C007 Río de invierno - Marta Solé (4:05)
+Sonando: C002 Luz de marzo - Los Faros (3:32)
+> ELIMINAR
+Eliminada: C002 Luz de marzo - Los Faros (3:32)
+Lista vacía
+> DESHACER
+Restaurada: C002 Luz de marzo - Los Faros (3:32) en posición 1
+> DESHACER
+Restaurada: C007 Río de invierno - Marta Solé (4:05) en posición 2
+> DESHACER
+Nada que deshacer
+> MOSTRAR
+Lista (2 canciones):
+* 1. C002 Luz de marzo - Los Faros (3:32)
+  2. C007 Río de invierno - Marta Solé (4:05)

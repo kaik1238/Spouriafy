@@ -1,0 +1,16 @@
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> AGREGAR C005
+Añadida: C005 Kilómetro cero - Nube Alta (3:18)
+> SIGUIENTE
+Sonando: C007 Río de invierno - Marta Solé (4:05)
+> SIGUIENTE
+Sonando: C005 Kilómetro cero - Nube Alta (3:18)
+> ANTERIOR
+Sonando: C007 Río de invierno - Marta Solé (4:05)
+> HISTORIAL 2
+Historial (últimas 2): C007, C005
+> HISTORIAL 10
+Historial (últimas 3): C007, C005, C007

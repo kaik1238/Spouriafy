@@ -1,0 +1,15 @@
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> AGREGAR C006
+Añadida: C006 Última estación - Nube Alta (5:05)
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> ORDENAR titulo MERGE
+Lista ordenada por titulo (MERGE)
+> INVERTIR
+Lista invertida
+> MOSTRAR
+Lista (3 canciones):
+  1. C006 Última estación - Nube Alta (5:05)
+* 2. C007 Río de invierno - Marta Solé (4:05)
+  3. C002 Luz de marzo - Los Faros (3:32)

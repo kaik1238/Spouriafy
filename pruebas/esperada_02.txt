@@ -1,0 +1,12 @@
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> SIGUIENTE
+Fin de la lista. Sigue sonando: C002 Luz de marzo - Los Faros (3:32)
+> ANTERIOR
+Inicio de la lista. Sigue sonando: C002 Luz de marzo - Los Faros (3:32)
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> SIGUIENTE
+Sonando: C007 Río de invierno - Marta Solé (4:05)
+> HISTORIAL 5
+Historial (últimas 1): C007

@@ -1,0 +1,17 @@
+> PROCESAR
+Procesadas 0 peticiones
+> PEDIR C008
+Petición registrada: C008 (en cola: 1)
+> PROCESAR
+Procesadas 1 peticiones
+> PEDIR C006
+Petición registrada: C006 (en cola: 1)
+> PEDIR C003
+Petición registrada: C003 (en cola: 2)
+> PROCESAR
+Procesadas 2 peticiones
+> MOSTRAR
+Lista (3 canciones):
+* 1. C008 Papel mojado - Kilómetro Sur (3:00)
+  2. C006 Última estación - Nube Alta (5:05)
+  3. C003 Norte y sur - Kilómetro Sur (3:47)

@@ -1,0 +1,14 @@
+> MOSTRAR
+(lista vacía)
+> SIGUIENTE
+Lista vacía
+> ANTERIOR
+Lista vacía
+> ELIMINAR
+Lista vacía
+> DESHACER
+Nada que deshacer
+> DURACION
+Duración total: 0:00 (0 canciones)
+> BUSCAR_ARTISTA Marta Solé
+Ninguna canción de Marta Solé
