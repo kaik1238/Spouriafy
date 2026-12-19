@@ -36,7 +36,21 @@ class ListaDoble:
             total = total + actual.dato.duracion
             actual = actual.sig
         return total
-    def canciones_de(self, artista: str) -> list[str]: ... # D2
+    def canciones_de(self, artista: str) -> list[str]: # D2
+        # Creamos la lista auxiliar permitida para ir guardando los id en orden
+        resultado = []
+        self._canciones_de_rec(self.primero, artista, resultado)
+        return resultado
+
+    def _canciones_de_rec(self, nodo: Nodo, artista: str, resultado: list[str]) -> None:
+        # Caso base: si llegamos al final de la lista, paramos
+        if nodo is None:
+            return
+        # Si la cancion es del artista buscado, metemos su id
+        if nodo.dato.artista == artista:
+            resultado.append(nodo.dato.id)
+        # Caso general: seguimos mirando el siguiente nodo
+        self._canciones_de_rec(nodo.sig, artista, resultado)
     def invertir(self) -> None: ... # D3
     def ordenar_insercion(self, clave) -> None: ... # F2
     def ordenar_merge(self, clave) -> None: ... # F3, D5

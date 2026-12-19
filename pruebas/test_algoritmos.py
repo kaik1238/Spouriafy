@@ -51,5 +51,29 @@ class TestDuracionTotal(unittest.TestCase):
         self.assertEqual(lista.duracion_total_rec(), lista.duracion_total_iter())
 
 
+class TestCancionesDe(unittest.TestCase):
+    def test_lista_vacia(self):
+        lista = ListaDoble()
+        self.assertEqual(lista.canciones_de("Artista A"), [])
+
+    def test_artista_sin_canciones(self):
+        canciones = [
+            CancionAux("C01", "Tema 1", "Artista A", 180),
+            CancionAux("C02", "Tema 2", "Artista B", 245),
+        ]
+        lista = crear_lista(canciones)
+        self.assertEqual(lista.canciones_de("Artista Z"), [])
+
+    def test_artista_varias_canciones_en_orden(self):
+        canciones = [
+            CancionAux("C01", "Tema 1", "Artista A", 180),
+            CancionAux("C02", "Tema 2", "Artista B", 245),
+            CancionAux("C03", "Tema 3", "Artista A", 95),
+            CancionAux("C04", "Tema 4", "Artista A", 210),
+        ]
+        lista = crear_lista(canciones)
+        self.assertEqual(lista.canciones_de("Artista A"), ["C01", "C03", "C04"])
+
+
 if __name__ == "__main__":
     unittest.main()
