@@ -93,7 +93,22 @@ class ListaDoble:
             pos.sig.ant = nodo  # ese siguiente ahora apunta hacia atras al nodo
             pos.sig = nodo  # y pos apunta hacia delante al nodo
 
-    def ordenar_insercion(self, clave) -> None: ... # F2
+    def ordenar_insercion(self, clave) -> None: # F2
+        # Si la lista tiene 0 o 1 elemento ya esta ordenada
+        if self.n <= 1:
+            return
+        actual = self.primero.sig  # empezamos por el segundo nodo
+        while actual is not None:
+            siguiente = actual.sig  # guardamos el siguiente por si actual cambia de sitio
+            clave_actual = clave(actual.dato)  # valor por el que vamos a comparar
+            pos = actual.ant  # miramos hacia atras para buscar donde va
+            # Usamos < estricto para que si empatan no se adelanten (orden estable)
+            while pos is not None and clave_actual < clave(pos.dato):
+                pos = pos.ant  # seguimos yendo hacia atras mientras sea menor
+            # Si pos se ha movido de sitio, reenganchamos actual detras de pos
+            if pos is not actual.ant:
+                self._mover_despues(actual, pos)
+            actual = siguiente  # seguimos con el siguiente nodo que faltaba por mirar
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
 class Pila:
