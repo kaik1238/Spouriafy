@@ -75,5 +75,25 @@ class TestCancionesDe(unittest.TestCase):
         self.assertEqual(lista.canciones_de("Artista A"), ["C01", "C03", "C04"])
 
 
+class TestInvertir(unittest.TestCase):
+    def test_vacia_y_un_nodo(self):
+        vacia = ListaDoble()
+        vacia.invertir()
+        self.assertIsNone(vacia.primero)
+        # Lista de 1 nodo: primero y ultimo siguen siendo el mismo nodo
+        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])
+        nodo = uno.primero
+        uno.invertir()
+        self.assertTrue(uno.primero is nodo and uno.ultimo is nodo)
+
+    def test_varios_y_enlaces(self):
+        # Comprobamos enlaces ida/vuelta y que los objetos Nodo no cambian
+        lista = crear_lista([CancionAux("C01", "T1", "A", 10), CancionAux("C02", "T2", "A", 20), CancionAux("C03", "T3", "A", 30)])
+        n1, n2, n3 = lista.primero, lista.primero.sig, lista.ultimo
+        lista.invertir()
+        self.assertTrue(lista.primero is n3 and lista.ultimo is n1)
+        self.assertEqual([n3.sig, n2.sig, n1.sig, n1.ant, n2.ant, n3.ant], [n2, n1, None, n2, n3, None])
+
+
 if __name__ == "__main__":
     unittest.main()
