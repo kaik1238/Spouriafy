@@ -72,6 +72,27 @@ class ListaDoble:
         nodo.ant = siguiente_original
         # Caso general: avanzamos al siguiente nodo original
         self._invertir_rec(siguiente_original)
+
+    def _mover_despues(self, nodo: Nodo, pos: Nodo) -> None:
+        # 1. Desenganchamos el nodo de su posicion actual
+        nodo.ant.sig = nodo.sig
+        if nodo.sig is not None:
+            nodo.sig.ant = nodo.ant
+        else:
+            self.ultimo = nodo.ant
+        # 2. Si pos es None, pasa a ser el nuevo primero de la lista
+        if pos is None:
+            nodo.ant = None
+            nodo.sig = self.primero
+            self.primero.ant = nodo
+            self.primero = nodo
+        else:
+            # Si no, lo metemos justo detras de pos (entre pos y pos.sig)
+            nodo.ant = pos
+            nodo.sig = pos.sig
+            pos.sig.ant = nodo
+            pos.sig = nodo
+
     def ordenar_insercion(self, clave) -> None: ... # F2
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
