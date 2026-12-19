@@ -17,8 +17,25 @@ class ListaDoble:
     def eliminar(self, nodo: Nodo) -> None: ...
     def buscar(self, id: str) -> Nodo | None: ... # E1
     def indice(self, nodo: Nodo) -> int: ...
-    def duracion_total_rec(self) -> int: ... # D1
-    def duracion_total_iter(self) -> int: ... # D1 (comparación)
+    def duracion_total_rec(self) -> int: # D1
+        # Empezamos la suma recursiva desde el primer nodo de la lista
+        return self._duracion_rec(self.primero)
+
+    def _duracion_rec(self, nodo: Nodo) -> int:
+        # Caso base: si llegamos al final (None), no hay mas duracion que sumar
+        if nodo is None:
+            return 0
+        # Caso general: sumamos la duracion del nodo actual y seguimos con el siguiente
+        return nodo.dato.duracion + self._duracion_rec(nodo.sig)
+
+    def duracion_total_iter(self) -> int: # D1 (comparación)
+        # Version iterativa recorriendo la lista con un puntero auxiliar
+        total = 0
+        actual = self.primero
+        while actual is not None:
+            total = total + actual.dato.duracion
+            actual = actual.sig
+        return total
     def canciones_de(self, artista: str) -> list[str]: ... # D2
     def invertir(self) -> None: ... # D3
     def ordenar_insercion(self, clave) -> None: ... # F2
