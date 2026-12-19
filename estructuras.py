@@ -51,7 +51,27 @@ class ListaDoble:
             resultado.append(nodo.dato.id)
         # Caso general: seguimos mirando el siguiente nodo
         self._canciones_de_rec(nodo.sig, artista, resultado)
-    def invertir(self) -> None: ... # D3
+    def invertir(self) -> None: # D3
+        # Si esta vacia o tiene 1 nodo, invertirla no cambia nada
+        if self.n <= 1:
+            return
+        # Intercambiamos ant y sig en cada nodo recursivamente
+        self._invertir_rec(self.primero)
+        # Al final intercambiamos los extremos primero y ultimo
+        aux = self.primero
+        self.primero = self.ultimo
+        self.ultimo = aux
+
+    def _invertir_rec(self, nodo: Nodo) -> None:
+        # Caso base: fin de la lista
+        if nodo is None:
+            return
+        # Guardamos el siguiente original antes de cambiar los enlaces
+        siguiente_original = nodo.sig
+        nodo.sig = nodo.ant
+        nodo.ant = siguiente_original
+        # Caso general: avanzamos al siguiente nodo original
+        self._invertir_rec(siguiente_original)
     def ordenar_insercion(self, clave) -> None: ... # F2
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
