@@ -29,27 +29,27 @@ class ListaDoble:
         return nodo.dato.duracion + self._duracion_rec(nodo.sig)
 
     def duracion_total_iter(self) -> int: # D1 (comparación)
-        # Version iterativa recorriendo la lista con un puntero auxiliar
-        total = 0
-        actual = self.primero
-        while actual is not None:
-            total = total + actual.dato.duracion
-            actual = actual.sig
+        # Version iterativa para comparar tiempos con la recursiva
+        total = 0  # acumulador con los segundos totales
+        actual = self.primero  # puntero para ir recorriendo desde el principio
+        while actual is not None:  # mientras queden nodos por mirar
+            total = total + actual.dato.duracion  # sumamos la duracion de esta cancion
+            actual = actual.sig  # saltamos al siguiente nodo
         return total
     def canciones_de(self, artista: str) -> list[str]: # D2
-        # Creamos la lista auxiliar permitida para ir guardando los id en orden
+        # Lista auxiliar permitida para ir guardando los id en el orden de la lista
         resultado = []
-        self._canciones_de_rec(self.primero, artista, resultado)
+        self._canciones_de_rec(self.primero, artista, resultado)  # empezamos por el primero
         return resultado
 
     def _canciones_de_rec(self, nodo: Nodo, artista: str, resultado: list[str]) -> None:
-        # Caso base: si llegamos al final de la lista, paramos
+        # Caso base: si llegamos al final (None), ya no hay mas canciones
         if nodo is None:
             return
-        # Si la cancion es del artista buscado, metemos su id
+        # Si coincide el artista, metemos su id antes de seguir para respetar el orden
         if nodo.dato.artista == artista:
             resultado.append(nodo.dato.id)
-        # Caso general: seguimos mirando el siguiente nodo
+        # Caso general: pasamos al siguiente nodo
         self._canciones_de_rec(nodo.sig, artista, resultado)
     def invertir(self) -> None: # D3
         # Si esta vacia o tiene 1 nodo, invertirla no cambia nada
@@ -57,41 +57,41 @@ class ListaDoble:
             return
         # Intercambiamos ant y sig en cada nodo recursivamente
         self._invertir_rec(self.primero)
-        # Al final intercambiamos los extremos primero y ultimo
+        # Al final intercambiamos los extremos primero y ultimo con una auxiliar
         aux = self.primero
         self.primero = self.ultimo
         self.ultimo = aux
 
     def _invertir_rec(self, nodo: Nodo) -> None:
-        # Caso base: fin de la lista
+        # Caso base: si llegamos al final de la lista paramos
         if nodo is None:
             return
-        # Guardamos el siguiente original antes de cambiar los enlaces
+        # Guardamos el siguiente original porque si no al pisar nodo.sig lo perderiamos
         siguiente_original = nodo.sig
-        nodo.sig = nodo.ant
-        nodo.ant = siguiente_original
-        # Caso general: avanzamos al siguiente nodo original
+        nodo.sig = nodo.ant  # el que iba delante ahora va detras
+        nodo.ant = siguiente_original  # y el que iba detras ahora va delante
+        # Caso general: seguimos por el siguiente nodo original
         self._invertir_rec(siguiente_original)
 
     def _mover_despues(self, nodo: Nodo, pos: Nodo) -> None:
-        # 1. Desenganchamos el nodo de su posicion actual
-        nodo.ant.sig = nodo.sig
+        # 1. Desenganchamos el nodo de su sitio actual sin borrar nada
+        nodo.ant.sig = nodo.sig  # el anterior pasa a apuntar al siguiente
         if nodo.sig is not None:
-            nodo.sig.ant = nodo.ant
+            nodo.sig.ant = nodo.ant  # si habia siguiente, su ant apunta al anterior
         else:
-            self.ultimo = nodo.ant
-        # 2. Si pos es None, pasa a ser el nuevo primero de la lista
+            self.ultimo = nodo.ant  # si era el ultimo, actualizamos self.ultimo
+        # 2. Si pos es None, este nodo es el mas pequeño y pasa a ser primero
         if pos is None:
-            nodo.ant = None
-            nodo.sig = self.primero
-            self.primero.ant = nodo
-            self.primero = nodo
+            nodo.ant = None  # al ser primero no tiene nada delante
+            nodo.sig = self.primero  # detras suyo va el antiguo primero
+            self.primero.ant = nodo  # el antiguo primero apunta hacia atras al nodo
+            self.primero = nodo  # actualizamos la cabeza de la lista
         else:
             # Si no, lo metemos justo detras de pos (entre pos y pos.sig)
-            nodo.ant = pos
-            nodo.sig = pos.sig
-            pos.sig.ant = nodo
-            pos.sig = nodo
+            nodo.ant = pos  # delante tiene a pos
+            nodo.sig = pos.sig  # detras tiene al que iba despues de pos
+            pos.sig.ant = nodo  # ese siguiente ahora apunta hacia atras al nodo
+            pos.sig = nodo  # y pos apunta hacia delante al nodo
 
     def ordenar_insercion(self, clave) -> None: ... # F2
     def ordenar_merge(self, clave) -> None: ... # F3, D5
