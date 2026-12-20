@@ -1,3 +1,5 @@
+import random
+
 class Nodo:
     def __init__(self, dato):
         self.dato = dato
@@ -161,6 +163,21 @@ class ListaDoble:
             anterior = actual  # guardamos el actual como anterior para el siguiente
             actual = actual.sig  # avanzamos al siguiente nodo
         self.ultimo = anterior  # el ultimo nodo del recorrido es el final de la lista
+
+    def orden_aleatorio(self) -> list: # Extra ALEATORIO (Fisher-Yates)
+        # Metemos las referencias a los nodos en un array auxiliar sin tocar la lista
+        nodos = []
+        actual = self.primero  # empezamos por el primer nodo
+        while actual is not None:
+            nodos.append(actual)  # guardamos la referencia al nodo
+            actual = actual.sig
+        # Barajamos el array desde el final hacia el principio (Fisher-Yates)
+        i = len(nodos) - 1
+        while i > 0:
+            j = random.randint(0, i)  # posicion aleatoria entre 0 e i incluidos
+            nodos[i], nodos[j] = nodos[j], nodos[i]  # intercambiamos las referencias
+            i = i - 1
+        return nodos  # orden barajado listo para sonar sin repetir ninguna
 
 class Pila:
     def apilar(self, x) -> None: ...
