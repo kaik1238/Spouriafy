@@ -95,5 +95,24 @@ class TestInvertir(unittest.TestCase):
         self.assertEqual([n3.sig, n2.sig, n1.sig, n1.ant, n2.ant, n3.ant], [n2, n1, None, n2, n3, None])
 
 
+class TestOrdenarInsercion(unittest.TestCase):
+    def test_vacia_y_un_nodo(self):
+        # Con 0 o 1 cancion no debe fallar ni cambiar nada
+        vacia = ListaDoble()
+        vacia.ordenar_insercion(lambda c: c.duracion)
+        self.assertIsNone(vacia.primero)
+        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])
+        uno.ordenar_insercion(lambda c: c.duracion)
+        self.assertEqual(uno.primero.dato.id, "C01")
+
+    def test_ordenada_e_inversa(self):
+        # Probamos una lista al reves por duracion y comprobamos extremos
+        lista = crear_lista([CancionAux("C01", "T1", "A", 300), CancionAux("C02", "T2", "A", 200), CancionAux("C03", "T3", "A", 100)])
+        lista.ordenar_insercion(lambda c: c.duracion)
+        ids = [lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id]
+        self.assertEqual(ids, ["C03", "C02", "C01"])
+        self.assertTrue(lista.primero.ant is None and lista.ultimo.sig is None)
+
+
 if __name__ == "__main__":
     unittest.main()
