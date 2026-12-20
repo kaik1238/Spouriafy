@@ -97,21 +97,29 @@ class TestInvertir(unittest.TestCase):
 
 class TestOrdenarInsercion(unittest.TestCase):
     def test_vacia_y_un_nodo(self):
-        # Con 0 o 1 cancion no debe fallar ni cambiar nada
-        vacia = ListaDoble()
-        vacia.ordenar_insercion(lambda c: c.duracion)
-        self.assertIsNone(vacia.primero)
-        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])
+        vacia = ListaDoble()  # lista sin elementos
+        vacia.ordenar_insercion(lambda c: c.duracion)  # no debe dar error
+        self.assertIsNone(vacia.primero)  # sigue vacia
+        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])  # lista de 1 nodo
         uno.ordenar_insercion(lambda c: c.duracion)
-        self.assertEqual(uno.primero.dato.id, "C01")
+        self.assertEqual(uno.primero.dato.id, "C01")  # queda igual
 
     def test_ordenada_e_inversa(self):
-        # Probamos una lista al reves por duracion y comprobamos extremos
+        # Metemos 3 canciones ordenadas al reves por duracion
         lista = crear_lista([CancionAux("C01", "T1", "A", 300), CancionAux("C02", "T2", "A", 200), CancionAux("C03", "T3", "A", 100)])
-        lista.ordenar_insercion(lambda c: c.duracion)
+        lista.ordenar_insercion(lambda c: c.duracion)  # ordenamos por duracion
         ids = [lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id]
-        self.assertEqual(ids, ["C03", "C02", "C01"])
-        self.assertTrue(lista.primero.ant is None and lista.ultimo.sig is None)
+        self.assertEqual(ids, ["C03", "C02", "C01"])  # debe quedar de menor a mayor
+        self.assertTrue(lista.primero.ant is None and lista.ultimo.sig is None)  # extremos cerrados
+
+    def test_estabilidad_y_mismos_nodos(self):
+        # Ordenar por duracion y luego por artista debe mantener el orden por duracion en cada artista
+        lista = crear_lista([CancionAux("C1", "T1", "B", 200), CancionAux("C2", "T2", "A", 300), CancionAux("C3", "T3", "A", 100)])
+        nodo_c1 = lista.primero  # guardamos referencia al nodo original de C1
+        lista.ordenar_insercion(lambda c: c.duracion)  # primero por duracion
+        lista.ordenar_insercion(lambda c: c.artista)  # luego por artista (estable)
+        self.assertEqual([lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id], ["C3", "C2", "C1"])
+        self.assertIs(lista.ultimo, nodo_c1)  # C1 debe seguir siendo el mismo objeto Nodo
 
 
 if __name__ == "__main__":
