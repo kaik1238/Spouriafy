@@ -139,6 +139,21 @@ class TestOrdenarMerge(unittest.TestCase):
         self.assertEqual([lista.ultimo.ant.dato.id, lista.ultimo.ant.ant.dato.id], ["C02", "C03"])  # enlaces hacia atras bien puestos
         self.assertTrue(lista.primero.ant is None and lista.ultimo.sig is None)  # extremos cerrados con None
 
+    def test_estabilidad_y_mismos_nodos(self):
+        # Si ordenamos por duracion y luego por artista, cada artista mantiene el orden por duracion
+        lista = crear_lista([
+            CancionAux("C1", "Champagne Supernova", "Oasis", 447),
+            CancionAux("C2", "Heart-Shaped Box", "Nirvana", 281),
+            CancionAux("C3", "Lithium", "Nirvana", 257),
+            CancionAux("C4", "Don't Look Back in Anger", "Oasis", 288),
+        ])
+        nodo_c1 = lista.primero  # guardamos la referencia original de C1
+        lista.ordenar_merge(lambda c: c.duracion)  # primero por duracion
+        lista.ordenar_merge(lambda c: c.artista)  # luego por artista (estable)
+        orden = [lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.ant.dato.id, lista.ultimo.dato.id]
+        self.assertEqual(orden, ["C3", "C2", "C4", "C1"])  # Nirvana (257, 281) y Oasis (288, 447)
+        self.assertIs(lista.ultimo, nodo_c1)  # C1 sigue siendo el mismo objeto Nodo
+
 
 if __name__ == "__main__":
     unittest.main()
