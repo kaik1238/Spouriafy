@@ -34,16 +34,16 @@ class TestDuracionTotal(unittest.TestCase):
         self.assertEqual(lista.duracion_total_iter(), 0)
 
     def test_una_cancion(self):
-        c1 = CancionAux("C01", "Tema 1", "Artista A", 210)
+        c1 = CancionAux("C01", "Smells Like Teen Spirit", "Nirvana", 210)
         lista = crear_lista([c1])
         self.assertEqual(lista.duracion_total_rec(), 210)
         self.assertEqual(lista.duracion_total_iter(), 210)
 
     def test_varias_canciones_rec_igual_iter(self):
         canciones = [
-            CancionAux("C01", "Tema 1", "Artista A", 180),
-            CancionAux("C02", "Tema 2", "Artista B", 245),
-            CancionAux("C03", "Tema 3", "Artista A", 95),
+            CancionAux("C01", "Come As You Are", "Nirvana", 180),
+            CancionAux("C02", "Wonderwall", "Oasis", 245),
+            CancionAux("C03", "Lithium", "Nirvana", 95),
         ]
         lista = crear_lista(canciones)
         self.assertEqual(lista.duracion_total_rec(), 520)
@@ -54,25 +54,25 @@ class TestDuracionTotal(unittest.TestCase):
 class TestCancionesDe(unittest.TestCase):
     def test_lista_vacia(self):
         lista = ListaDoble()
-        self.assertEqual(lista.canciones_de("Artista A"), [])
+        self.assertEqual(lista.canciones_de("Nirvana"), [])
 
     def test_artista_sin_canciones(self):
         canciones = [
-            CancionAux("C01", "Tema 1", "Artista A", 180),
-            CancionAux("C02", "Tema 2", "Artista B", 245),
+            CancionAux("C01", "Come As You Are", "Nirvana", 180),
+            CancionAux("C02", "Wonderwall", "Oasis", 245),
         ]
         lista = crear_lista(canciones)
-        self.assertEqual(lista.canciones_de("Artista Z"), [])
+        self.assertEqual(lista.canciones_de("Radiohead"), [])
 
     def test_artista_varias_canciones_en_orden(self):
         canciones = [
-            CancionAux("C01", "Tema 1", "Artista A", 180),
-            CancionAux("C02", "Tema 2", "Artista B", 245),
-            CancionAux("C03", "Tema 3", "Artista A", 95),
-            CancionAux("C04", "Tema 4", "Artista A", 210),
+            CancionAux("C01", "Come As You Are", "Nirvana", 180),
+            CancionAux("C02", "Wonderwall", "Oasis", 245),
+            CancionAux("C03", "Lithium", "Nirvana", 95),
+            CancionAux("C04", "In Bloom", "Nirvana", 210),
         ]
         lista = crear_lista(canciones)
-        self.assertEqual(lista.canciones_de("Artista A"), ["C01", "C03", "C04"])
+        self.assertEqual(lista.canciones_de("Nirvana"), ["C01", "C03", "C04"])
 
 
 class TestInvertir(unittest.TestCase):
@@ -81,14 +81,14 @@ class TestInvertir(unittest.TestCase):
         vacia.invertir()
         self.assertIsNone(vacia.primero)
         # Lista de 1 nodo: primero y ultimo siguen siendo el mismo nodo
-        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])
+        uno = crear_lista([CancionAux("C01", "Creep", "Radiohead", 100)])
         nodo = uno.primero
         uno.invertir()
         self.assertTrue(uno.primero is nodo and uno.ultimo is nodo)
 
     def test_varios_y_enlaces(self):
         # Comprobamos enlaces ida/vuelta y que los objetos Nodo no cambian
-        lista = crear_lista([CancionAux("C01", "T1", "A", 10), CancionAux("C02", "T2", "A", 20), CancionAux("C03", "T3", "A", 30)])
+        lista = crear_lista([CancionAux("C01", "Creep", "Radiohead", 10), CancionAux("C02", "Song 2", "Blur", 20), CancionAux("C03", "Zombie", "The Cranberries", 30)])
         n1, n2, n3 = lista.primero, lista.primero.sig, lista.ultimo
         lista.invertir()
         self.assertTrue(lista.primero is n3 and lista.ultimo is n1)
@@ -100,13 +100,13 @@ class TestOrdenarInsercion(unittest.TestCase):
         vacia = ListaDoble()  # lista sin elementos
         vacia.ordenar_insercion(lambda c: c.duracion)  # no debe dar error
         self.assertIsNone(vacia.primero)  # sigue vacia
-        uno = crear_lista([CancionAux("C01", "T1", "A1", 100)])  # lista de 1 nodo
+        uno = crear_lista([CancionAux("C01", "Creep", "Radiohead", 100)])  # lista de 1 nodo
         uno.ordenar_insercion(lambda c: c.duracion)
         self.assertEqual(uno.primero.dato.id, "C01")  # queda igual
 
     def test_ordenada_e_inversa(self):
         # Metemos 3 canciones ordenadas al reves por duracion
-        lista = crear_lista([CancionAux("C01", "T1", "A", 300), CancionAux("C02", "T2", "A", 200), CancionAux("C03", "T3", "A", 100)])
+        lista = crear_lista([CancionAux("C01", "Alive", "Pearl Jam", 300), CancionAux("C02", "Bitter Sweet Symphony", "The Verve", 200), CancionAux("C03", "Song 2", "Blur", 100)])
         lista.ordenar_insercion(lambda c: c.duracion)  # ordenamos por duracion
         ids = [lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id]
         self.assertEqual(ids, ["C03", "C02", "C01"])  # debe quedar de menor a mayor
@@ -114,12 +114,30 @@ class TestOrdenarInsercion(unittest.TestCase):
 
     def test_estabilidad_y_mismos_nodos(self):
         # Ordenar por duracion y luego por artista debe mantener el orden por duracion en cada artista
-        lista = crear_lista([CancionAux("C1", "T1", "B", 200), CancionAux("C2", "T2", "A", 300), CancionAux("C3", "T3", "A", 100)])
+        lista = crear_lista([CancionAux("C1", "Wonderwall", "Oasis", 200), CancionAux("C2", "Smells Like Teen Spirit", "Nirvana", 300), CancionAux("C3", "Lithium", "Nirvana", 100)])
         nodo_c1 = lista.primero  # guardamos referencia al nodo original de C1
         lista.ordenar_insercion(lambda c: c.duracion)  # primero por duracion
         lista.ordenar_insercion(lambda c: c.artista)  # luego por artista (estable)
         self.assertEqual([lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id], ["C3", "C2", "C1"])
         self.assertIs(lista.ultimo, nodo_c1)  # C1 debe seguir siendo el mismo objeto Nodo
+
+
+class TestOrdenarMerge(unittest.TestCase):
+    def test_vacia_y_un_nodo(self):
+        vacia = ListaDoble()  # lista sin elementos
+        vacia.ordenar_merge(lambda c: c.duracion)  # no debe fallar
+        self.assertIsNone(vacia.primero)  # sigue vacia
+        uno = crear_lista([CancionAux("C01", "Black Hole Sun", "Soundgarden", 318)])
+        uno.ordenar_merge(lambda c: c.duracion)  # con 1 nodo queda igual
+        self.assertEqual(uno.primero.dato.id, "C01")
+
+    def test_inversa_y_enlaces(self):
+        # Tres canciones de los 90 ordenadas de mayor a menor duracion
+        lista = crear_lista([CancionAux("C01", "Paranoid Android", "Radiohead", 386), CancionAux("C02", "Losing My Religion", "R.E.M.", 268), CancionAux("C03", "Song 2", "Blur", 122)])
+        lista.ordenar_merge(lambda c: c.duracion)  # ordenamos con mergesort
+        self.assertEqual([lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id], ["C03", "C02", "C01"])
+        self.assertEqual([lista.ultimo.ant.dato.id, lista.ultimo.ant.ant.dato.id], ["C02", "C03"])  # enlaces hacia atras bien puestos
+        self.assertTrue(lista.primero.ant is None and lista.ultimo.sig is None)  # extremos cerrados con None
 
 
 if __name__ == "__main__":
