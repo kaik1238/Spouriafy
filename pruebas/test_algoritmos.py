@@ -155,5 +155,19 @@ class TestOrdenarMerge(unittest.TestCase):
         self.assertIs(lista.ultimo, nodo_c1)  # C1 sigue siendo el mismo objeto Nodo
 
 
+class TestAleatorio(unittest.TestCase):
+    def test_vacia_y_sin_perder_nodos(self):
+        self.assertEqual(ListaDoble().orden_aleatorio(), [])  # si esta vacia devuelve []
+        # Lista de 3 canciones de los 90 para comprobar que no se duplica ni pierde ninguna
+        lista = crear_lista([CancionAux("C1", "Creep", "Radiohead", 238), CancionAux("C2", "Zombie", "The Cranberries", 306), CancionAux("C3", "Alive", "Pearl Jam", 341)])
+        originales = [lista.primero, lista.primero.sig, lista.ultimo]
+        barajados = lista.orden_aleatorio()  # sacamos los nodos barajados con Fisher-Yates
+        self.assertEqual(len(barajados), 3)  # mismo numero de canciones
+        for nodo in originales:
+            self.assertTrue(any(nodo is x for x in barajados))  # cada Nodo original sigue ahi
+        # Comprobamos que ListaDoble sigue en su orden original
+        self.assertEqual([lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id], ["C1", "C2", "C3"])
+
+
 if __name__ == "__main__":
     unittest.main()
