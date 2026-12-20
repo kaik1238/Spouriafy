@@ -142,7 +142,25 @@ class ListaDoble:
             cola.sig = der
         return inicio
 
-    def ordenar_merge(self, clave) -> None: ... # F3, D5
+    def _merge_rec(self, cabeza: Nodo, clave):
+        if cabeza is None or cabeza.sig is None:  # caso base: 0 o 1 nodo ya esta ordenado
+            return cabeza
+        izq, der = self._dividir_mitad(cabeza)  # partimos la lista en dos mitades
+        izq = self._merge_rec(izq, clave)  # ordenamos la mitad izquierda
+        der = self._merge_rec(der, clave)  # ordenamos la mitad derecha
+        return self._mezclar_iterativo(izq, der, clave)  # juntamos las dos mitades
+
+    def ordenar_merge(self, clave) -> None: # F3, D5
+        if self.n <= 1:  # si hay 0 o 1 cancion no hace falta hacer nada
+            return
+        self.primero = self._merge_rec(self.primero, clave)  # ordenamos por enlaces sig
+        actual = self.primero  # ahora reconstruimos los enlaces ant y ultimo
+        anterior = None
+        while actual is not None:
+            actual.ant = anterior  # enlazamos hacia atras con el nodo anterior
+            anterior = actual  # guardamos el actual como anterior para el siguiente
+            actual = actual.sig  # avanzamos al siguiente nodo
+        self.ultimo = anterior  # el ultimo nodo del recorrido es el final de la lista
 
 class Pila:
     def apilar(self, x) -> None: ...
