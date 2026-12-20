@@ -122,6 +122,26 @@ class ListaDoble:
         lento.sig = None  # cerramos la mitad izquierda con None
         return cabeza, segunda
 
+    def _mezclar_iterativo(self, izq: Nodo, der: Nodo, clave):
+        if izq is None: return der  # si falta un lado devolvemos el otro
+        if der is None: return izq
+        if clave(izq.dato) <= clave(der.dato):  # <= en izq para no perder el orden si empatan
+            inicio, izq = izq, izq.sig
+        else:
+            inicio, der = der, der.sig
+        cola = inicio  # puntero que va enganchando el siguiente mas pequeño
+        while izq is not None and der is not None:
+            if clave(izq.dato) <= clave(der.dato):  # mismo <= para mantener estabilidad
+                cola.sig, izq = izq, izq.sig
+            else:
+                cola.sig, der = der, der.sig
+            cola = cola.sig  # movemos el final al nodo recien enganchado
+        if izq is not None:  # pegamos lo que haya sobrado de uno de los dos lados
+            cola.sig = izq
+        else:
+            cola.sig = der
+        return inicio
+
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
 class Pila:
