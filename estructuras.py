@@ -109,6 +109,19 @@ class ListaDoble:
             if pos is not actual.ant:
                 self._mover_despues(actual, pos)
             actual = siguiente  # seguimos con el siguiente nodo que faltaba por mirar
+
+    def _dividir_mitad(self, cabeza: Nodo):
+        # Partimos la lista en dos mitades usando punteros lento y rapido
+        lento = cabeza  # avanza de uno en uno
+        rapido = cabeza.sig  # avanza de dos en dos
+        while rapido is not None and rapido.sig is not None:
+            lento = lento.sig  # paso normal
+            rapido = rapido.sig.sig  # paso doble
+        # Donde se queda lento cortamos la lista en dos trozos
+        segunda = lento.sig  # inicio de la mitad derecha
+        lento.sig = None  # cerramos la mitad izquierda con None
+        return cabeza, segunda
+
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
 class Pila:
