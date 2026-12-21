@@ -178,15 +178,91 @@ class ListaDoble:
     def ordenar_insercion(self, clave) -> None: ... # F2
     def ordenar_merge(self, clave) -> None: ... # F3, D5
 
+class NodoSimple:
+    """Nodo enlazado simple utilizado por Pila y Cola."""
+
+    def __init__(self, dato, sig=None):
+        self.dato = dato
+        self.sig = sig
+
+
 class Pila:
-    def apilar(self, x) -> None: ...
-    def desapilar(self): ... # IndexError si está vacía
-    def cima(self): ...
-    def es_vacia(self) -> bool: ...
+    """Pila LIFO enlazada simple con puntero a la cima (operaciones O(1))."""
+
+    def __init__(self):
+        self._cima = None
+
+    def apilar(self, x) -> None:
+        """Inserta el elemento x en la cima de la pila."""
+        nuevo = NodoSimple(x, self._cima)
+        self._cima = nuevo
+
+    def desapilar(self):
+        """Elimina y devuelve el elemento de la cima; lanza IndexError si está vacía."""
+        if self.es_vacia():
+            raise IndexError("Pila vacía")
+        nodo = self._cima
+        dato = nodo.dato
+        self._cima = nodo.sig
+        nodo.sig = None
+        return dato
+
+    def cima(self):
+        """Devuelve el elemento de la cima sin eliminarlo; lanza IndexError si está vacía."""
+        if self.es_vacia():
+            raise IndexError("Pila vacía")
+        return self._cima.dato
+
+    def es_vacia(self) -> bool:
+        """Indica si la pila no contiene elementos."""
+        return self._cima is None
+
 
 class Cola:
-    def encolar(self, x) -> None: ...
-    def desencolar(self): ... # IndexError si está vacía
-    def frente(self): ...
-    def es_vacia(self) -> bool: ...
-    def __len__(self) -> int: ...
+    """Cola FIFO enlazada simple con punteros frente y final (operaciones O(1))."""
+
+    def __init__(self):
+        self._frente = None
+        self._final = None
+        self.n = 0
+
+    def encolar(self, x) -> None:
+        """Añade el elemento x al final de la cola."""
+        nuevo = NodoSimple(x)
+        if self.es_vacia():
+            # Caso borde: al encolar en cola vacía, frente y final apuntan al mismo nodo
+            self._frente = nuevo
+            self._final = nuevo
+        else:
+            self._final.sig = nuevo
+            self._final = nuevo
+        self.n = self.n + 1
+
+    def desencolar(self):
+        """Elimina y devuelve el elemento del frente; lanza IndexError si está vacía."""
+        if self.es_vacia():
+            raise IndexError("Cola vacía")
+        nodo = self._frente
+        dato = nodo.dato
+        self._frente = nodo.sig
+        if self._frente is None:
+            # Caso borde: al sacar el último elemento, final también debe quedar en None
+            self._final = None
+        nodo.sig = None
+        self.n = self.n - 1
+        return dato
+
+    def frente(self):
+        """Devuelve el elemento del frente sin eliminarlo; lanza IndexError si está vacía."""
+        if self.es_vacia():
+            raise IndexError("Cola vacía")
+        return self._frente.dato
+
+    def es_vacia(self) -> bool:
+        """Indica si la cola no contiene elementos."""
+        return self.n == 0
+
+    def __len__(self) -> int:
+        """Devuelve el número de elementos almacenados en la cola."""
+        return self.n
+
