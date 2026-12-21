@@ -656,6 +656,28 @@ class TestReproductor(unittest.TestCase):
         self.assertTrue(rep._nodo_en_lista(rep.actual))
         self.assertEqual(rep.actual.dato.id, "C004")
 
+    def test_deshacer_general_agregar_tras_eliminar_y_restaurar(self):
+        rep = Reproductor(self.catalogo)
+        salida = self._ejecutar_lineas(
+            rep,
+            [
+                "AGREGAR C002",
+                "AGREGAR C007",
+                "SIGUIENTE",
+                "ELIMINAR",
+                "ELIMINAR",
+                "DESHACER",
+                "DESHACER",
+                "DESHACER",
+                "MOSTRAR",
+            ],
+        )
+        self.assertNotIn("no pertenece", salida)
+        self.assertIn("Deshecho AGREGAR: C007", salida)
+        self.assertEqual(self._ids_lista(rep), ["C002"])
+        self.assertTrue(rep._nodo_en_lista(rep.actual))
+        self.assertEqual(rep.actual.dato.id, "C002")
+
     def test_repetir_on_y_off(self):
         # probamos que con repetir activo siguiente vuelve al primer nodo al llegar al final
         rep = Reproductor(self.catalogo)

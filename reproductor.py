@@ -143,6 +143,34 @@ class Reproductor:
             actual = actual.sig
         return False
 
+    def _reinsertar_nodo_en(self, pos: int, nodo) -> None:
+        """Reinserta un nodo existente (ya desligado) en la posición pos de la lista."""
+        nodo.ant = None
+        nodo.sig = None
+        if self.lista.es_vacia():
+            self.lista.primero = nodo
+            self.lista.ultimo = nodo
+        elif pos <= 0:
+            nodo.sig = self.lista.primero
+            self.lista.primero.ant = nodo
+            self.lista.primero = nodo
+        elif pos >= len(self.lista):
+            nodo.ant = self.lista.ultimo
+            self.lista.ultimo.sig = nodo
+            self.lista.ultimo = nodo
+        else:
+            actual = self.lista.primero
+            i = 0
+            while i < pos - 1:
+                actual = actual.sig
+                i = i + 1
+            siguiente = actual.sig
+            nodo.ant = actual
+            nodo.sig = siguiente
+            actual.sig = nodo
+            siguiente.ant = nodo
+        self.lista.n = self.lista.n + 1
+
     def _cmd_agregar(self, id_cancion: str) -> None:
         if id_cancion == "":
             print("Error: falta el id")
@@ -208,14 +236,15 @@ class Reproductor:
             print("Lista vacía")
             return
 
-        cancion_eliminada = self.actual.dato
-        pos = self.lista.indice(self.actual)
-        nueva_actual = self.actual.sig
+        nodo_eliminado = self.actual
+        cancion_eliminada = nodo_eliminado.dato
+        pos = self.lista.indice(nodo_eliminado)
+        nueva_actual = nodo_eliminado.sig
         if nueva_actual is None:
-            nueva_actual = self.actual.ant
+            nueva_actual = nodo_eliminado.ant
 
-        self.deshacer.apilar(("ELIMINAR", cancion_eliminada, pos))
-        self.lista.eliminar(self.actual)
+        self.deshacer.apilar(("ELIMINAR", cancion_eliminada, pos, nodo_eliminado))
+        self.lista.eliminar(nodo_eliminado)
         self.actual = nueva_actual
 
         print(f"Eliminada: {cancion_eliminada}")
@@ -242,7 +271,13 @@ class Reproductor:
             elif pos > longitud:
                 pos = longitud
 
-            nodo = self.lista.insertar_en(pos, cancion)
+            # Reinsertamos el mismo objeto Nodo para mantener válidas las referencias
+            # guardadas en otras acciones de deshacer (AGREGAR, INSERTAR, ORDENAR).
+            if len(accion) >= 4 and accion[3] is not None:
+                nodo = accion[3]
+                self._reinsertar_nodo_en(pos, nodo)
+            else:
+                nodo = self.lista.insertar_en(pos, cancion)
             if estaba_vacia:
                 self.actual = nodo
             print(f"Restaurada: {cancion} en posición {pos + 1}")
@@ -250,7 +285,12 @@ class Reproductor:
             nodo = accion[1]
             actual_anterior = accion[2]
             cancion = nodo.dato
-            self.lista.eliminar(nodo)
+            if not self._nodo_en_lista(nodo):
+                nodo = self.lista.buscar(cancion.id)
+            if nodo is not None:
+                self.lista.eliminar(nodo)
+            if actual_anterior is not None and not self._nodo_en_lista(actual_anterior):
+                actual_anterior = self.lista.buscar(actual_anterior.dato.id)
             self.actual = actual_anterior
             print(f"Deshecho {tipo}: {cancion}")
         elif tipo == "PROCESAR":
