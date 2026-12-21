@@ -1,0 +1,20 @@
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> AGREGAR C004
+Añadida: C004 Ciudad dormida - Marta Solé (3:51)
+> AGREGAR C008
+Añadida: C008 Papel mojado - Kilómetro Sur (3:00)
+> AGREGAR C003
+Añadida: C003 Norte y sur - Kilómetro Sur (3:47)
+> SIGUIENTE
+Sonando: C004 Ciudad dormida - Marta Solé (3:51)
+> ORDENAR duracion MERGE
+Lista ordenada por duracion (MERGE)
+> ORDENAR artista INSERCION
+Lista ordenada por artista (INSERCION)
+> MOSTRAR
+Lista (4 canciones):
+  1. C008 Papel mojado - Kilómetro Sur (3:00)
+  2. C003 Norte y sur - Kilómetro Sur (3:47)
+* 3. C004 Ciudad dormida - Marta Solé (3:51)
+  4. C007 Río de invierno - Marta Solé (4:05)

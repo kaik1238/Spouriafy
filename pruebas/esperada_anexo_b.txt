@@ -1,0 +1,79 @@
+> AGREGAR C002
+Añadida: C002 Luz de marzo - Los Faros (3:32)
+> AGREGAR C007
+Añadida: C007 Río de invierno - Marta Solé (4:05)
+> AGREGAR C005
+Añadida: C005 Kilómetro cero - Nube Alta (3:18)
+> MOSTRAR
+Lista (3 canciones):
+* 1. C002 Luz de marzo - Los Faros (3:32)
+  2. C007 Río de invierno - Marta Solé (4:05)
+  3. C005 Kilómetro cero - Nube Alta (3:18)
+> SIGUIENTE
+Sonando: C007 Río de invierno - Marta Solé (4:05)
+> INSERTAR C001
+Insertada tras la actual: C001 Faros al norte - Los Faros (4:23)
+> SIGUIENTE
+Sonando: C001 Faros al norte - Los Faros (4:23)
+> SIGUIENTE
+Sonando: C005 Kilómetro cero - Nube Alta (3:18)
+> SIGUIENTE
+Fin de la lista. Sigue sonando: C005 Kilómetro cero - Nube Alta (3:18)
+> ANTERIOR
+Sonando: C001 Faros al norte - Los Faros (4:23)
+> ELIMINAR
+Eliminada: C001 Faros al norte - Los Faros (4:23)
+Sonando: C005 Kilómetro cero - Nube Alta (3:18)
+> MOSTRAR
+Lista (3 canciones):
+  1. C002 Luz de marzo - Los Faros (3:32)
+  2. C007 Río de invierno - Marta Solé (4:05)
+* 3. C005 Kilómetro cero - Nube Alta (3:18)
+> DESHACER
+Restaurada: C001 Faros al norte - Los Faros (4:23) en posición 3
+> PEDIR C006
+Petición registrada: C006 (en cola: 1)
+> PEDIR C099
+Error: C099 no existe en el catálogo
+> PEDIR C004
+Petición registrada: C004 (en cola: 2)
+> PROCESAR
+Procesadas 2 peticiones
+> MOSTRAR
+Lista (6 canciones):
+  1. C002 Luz de marzo - Los Faros (3:32)
+  2. C007 Río de invierno - Marta Solé (4:05)
+  3. C001 Faros al norte - Los Faros (4:23)
+* 4. C005 Kilómetro cero - Nube Alta (3:18)
+  5. C006 Última estación - Nube Alta (5:05)
+  6. C004 Ciudad dormida - Marta Solé (3:51)
+> BUSCAR_ARTISTA Marta Solé
+Canciones de Marta Solé: C007, C004
+> DURACION
+Duración total: 24:14 (6 canciones)
+> ORDENAR duracion MERGE
+Lista ordenada por duracion (MERGE)
+> MOSTRAR
+Lista (6 canciones):
+* 1. C005 Kilómetro cero - Nube Alta (3:18)
+  2. C002 Luz de marzo - Los Faros (3:32)
+  3. C004 Ciudad dormida - Marta Solé (3:51)
+  4. C007 Río de invierno - Marta Solé (4:05)
+  5. C001 Faros al norte - Los Faros (4:23)
+  6. C006 Última estación - Nube Alta (5:05)
+> IR_A C004
+Sonando: C004 Ciudad dormida - Marta Solé (3:51)
+> ORDENAR titulo INSERCION
+Lista ordenada por titulo (INSERCION)
+> INVERTIR
+Lista invertida
+> MOSTRAR
+Lista (6 canciones):
+  1. C006 Última estación - Nube Alta (5:05)
+  2. C007 Río de invierno - Marta Solé (4:05)
+  3. C002 Luz de marzo - Los Faros (3:32)
+  4. C005 Kilómetro cero - Nube Alta (3:18)
+  5. C001 Faros al norte - Los Faros (4:23)
+* 6. C004 Ciudad dormida - Marta Solé (3:51)
+> HISTORIAL 4
+Historial (últimas 4): C004, C005, C001, C005
