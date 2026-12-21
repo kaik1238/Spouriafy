@@ -25,7 +25,23 @@ class ListaDoble:
         # devolvemos el numero de nodos guardados actualmente
         return self.n
 
-    def insertar_final(self, dato) -> Nodo: ...
+    def insertar_final(self, dato) -> Nodo:
+        # creamos el nodo nuevo con el dato recibido
+        nuevo = Nodo(dato)
+        # si esta vacia el nuevo nodo pasa a ser primero y utlimo
+        if self.es_vacia() == True:
+            self.primero = nuevo
+            self.ultimo = nuevo
+        else:
+            # enganchamos el nuevo detras del que era el ultimo
+            nuevo.ant = self.ultimo
+            self.ultimo.sig = nuevo
+            # actualizamos la referencia al final de la lista
+            self.ultimo = nuevo
+        # sumamos uno al contador de elementos y devolvemos el nodo
+        self.n = self.n + 1
+        return nuevo
+
     def insertar_despues(self, nodo: Nodo, dato) -> Nodo: ...
     def insertar_en(self, i: int, dato) -> Nodo: ...
     def eliminar(self, nodo: Nodo) -> None: ...
