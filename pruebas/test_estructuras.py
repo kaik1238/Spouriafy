@@ -150,6 +150,101 @@ class TestListaDoble(unittest.TestCase):
         with self.assertRaises(IndexError):
             lista.insertar_en(2, "C002")
 
+    def test_eliminar_unico_elemento(self):
+        # comprobamos que al borrar el unico nodo todo buelve a quedar vacio
+        lista = ListaDoble()
+        n1 = lista.insertar_final("C001")
+        lista.eliminar(n1)
+        self.revisar_enlaces(lista, [])
+        self.assertIsNone(n1.ant)
+        self.assertIsNone(n1.sig)
+
+    def test_eliminar_primero(self):
+        # segundo caso borde de eliminar quitando la cabeza de la lista
+        lista = ListaDoble()
+        n1 = lista.insertar_final("C001")
+        n2 = lista.insertar_final("C002")
+        lista.insertar_final("C003")
+        lista.eliminar(n1)
+        self.assertIs(lista.primero, n2)
+        self.revisar_enlaces(lista, ["C002", "C003"])
+        self.assertIsNone(n1.ant)
+        self.assertIsNone(n1.sig)
+
+    def test_eliminar_ultimo(self):
+        # tercer caso borde de eliminar quitando el nodo del final
+        lista = ListaDoble()
+        lista.insertar_final("C001")
+        n2 = lista.insertar_final("C002")
+        n3 = lista.insertar_final("C003")
+        lista.eliminar(n3)
+        self.assertIs(lista.ultimo, n2)
+        self.revisar_enlaces(lista, ["C001", "C002"])
+        self.assertIsNone(n3.ant)
+        self.assertIsNone(n3.sig)
+
+    def test_eliminar_en_medio(self):
+        # probamos ha borrar el nodo que esta justo en mitad de la lista
+        lista = ListaDoble()
+        n1 = lista.insertar_final("C001")
+        n2 = lista.insertar_final("C002")
+        n3 = lista.insertar_final("C003")
+        lista.eliminar(n2)
+        self.assertIs(n1.sig, n3)
+        self.assertIs(n3.ant, n1)
+        self.revisar_enlaces(lista, ["C001", "C003"])
+        self.assertIsNone(n2.ant)
+        self.assertIsNone(n2.sig)
+
+    def test_eliminar_errores(self):
+        # borrar sobre lista vacia o pasar None tiene que lanzar excepcion
+        lista = ListaDoble()
+        suelto = Nodo("C001")
+        with self.assertRaises(IndexError):
+            lista.eliminar(suelto)
+
+        lista.insertar_final("C001")
+        lista.insertar_final("C002")
+        with self.assertRaises(ValueError):
+            lista.eliminar(None)
+        with self.assertRaises(ValueError):
+            lista.eliminar(suelto)
+
+    def test_buscar_existente_ausente_y_repetida(self):
+        # probamos busqueda secuencial en vacia, con repetidas y con ausente
+        lista = ListaDoble()
+        self.assertIsNone(lista.buscar("C001"))
+
+        c1 = CancionPrueba("C001", "Primera")
+        c2 = CancionPrueba("C002", "Segunda")
+        c1_copia = CancionPrueba("C001", "Repetida")
+
+        n1 = lista.insertar_final(c1)
+        n2 = lista.insertar_final(c2)
+        lista.insertar_final(c1_copia)
+
+        # cuando el identificador esta dos veces tiene que devolver el primero
+        self.assertIs(lista.buscar("C001"), n1)
+        self.assertIs(lista.buscar("C002"), n2)
+        self.assertIsNone(lista.buscar("C999"))
+
+    def test_indice_y_nodo_ajeno(self):
+        # comprobamos que indice distingue nodos distintos aunque tengan igual dato
+        lista = ListaDoble()
+        n0 = lista.insertar_final("C001")
+        n1 = lista.insertar_final("C002")
+        n2 = lista.insertar_final("C001")
+
+        self.assertEqual(lista.indice(n0), 0)
+        self.assertEqual(lista.indice(n1), 1)
+        self.assertEqual(lista.indice(n2), 2)
+
+        ajeno = Nodo("C001")
+        with self.assertRaises(ValueError):
+            lista.indice(ajeno)
+        with self.assertRaises(ValueError):
+            lista.indice(None)
+
 
 if __name__ == "__main__":
     unittest.main()
