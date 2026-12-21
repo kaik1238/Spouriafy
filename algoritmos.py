@@ -50,3 +50,47 @@ def busqueda_binaria_rec(v: list, id: str, ini: int, fin: int): # D4
     else:
         return busqueda_binaria_rec(v, id, mid + 1, fin)
 
+
+def _mediana_de_tres(v: list, ini: int, fin: int, clave):
+    """Devuelve la clave mediana entre ini, mid y fin para evitar el peor caso."""
+    mid = (ini + fin) // 2
+    a = clave(v[ini])
+    b = clave(v[mid])
+    c = clave(v[fin])
+    if (a <= b and b <= c) or (c <= b and b <= a):
+        return b
+    elif (b <= a and a <= c) or (c <= a and a <= b):
+        return a
+    else:
+        return c
+
+
+def _quicksort_rec(v: list, ini: int, fin: int, clave) -> None:
+    """Ordena recursivamente el subrango [ini, fin] con partición de Hoare."""
+    if ini >= fin:
+        return
+    pivote = _mediana_de_tres(v, ini, fin, clave)
+    i = ini
+    j = fin
+    while i <= j:
+        while clave(v[i]) < pivote:
+            i = i + 1
+        while clave(v[j]) > pivote:
+            j = j - 1
+        if i <= j:
+            aux = v[i]
+            v[i] = v[j]
+            v[j] = aux
+            i = i + 1
+            j = j - 1
+    if ini < j:
+        _quicksort_rec(v, ini, j, clave)
+    if i < fin:
+        _quicksort_rec(v, i, fin, clave)
+
+
+def quicksort_array(v: list, clave) -> None: # Extra
+    """Ordena in-place la lista v mediante quicksort (no estable, O(n log n) medio)."""
+    if len(v) <= 1:
+        return
+    _quicksort_rec(v, 0, len(v) - 1, clave)

@@ -12,6 +12,7 @@ from algoritmos import (
     busqueda_binaria_rec,
     busqueda_secuencial,
     ordenar_insercion_array,
+    quicksort_array,
 )
 from estructuras import Nodo, ListaDoble
 
@@ -395,6 +396,97 @@ class TestBusquedaBinariaRec(unittest.TestCase):
         self.assertIsNone(busqueda_binaria_rec(v, "C01", 1, 3))
         self.assertIsNone(busqueda_binaria_rec(v, "C09", 1, 3))
 
+
+class TestQuicksortArray(unittest.TestCase):
+    def test_vacia_y_un_elemento(self):
+        vacia = []
+        quicksort_array(vacia, _clave_id)
+        self.assertEqual(vacia, [])
+
+        c1 = CancionAux("C01", "Creep", "Radiohead", 238)
+        uno = [c1]
+        quicksort_array(uno, _clave_id)
+        self.assertEqual(len(uno), 1)
+        self.assertIs(uno[0], c1)
+
+    def test_ordenada_inversa_y_mezclada(self):
+        ordenada = [
+            CancionAux("C01", "A", "Artista", 100),
+            CancionAux("C02", "B", "Artista", 200),
+            CancionAux("C03", "C", "Artista", 300),
+            CancionAux("C04", "D", "Artista", 400),
+            CancionAux("C05", "E", "Artista", 500),
+        ]
+        quicksort_array(ordenada, _clave_id)
+        self.assertEqual(_extraer_ids(ordenada), ["C01", "C02", "C03", "C04", "C05"])
+
+        inversa = [
+            CancionAux("C05", "E", "Artista", 500),
+            CancionAux("C04", "D", "Artista", 400),
+            CancionAux("C03", "C", "Artista", 300),
+            CancionAux("C02", "B", "Artista", 200),
+            CancionAux("C01", "A", "Artista", 100),
+        ]
+        quicksort_array(inversa, _clave_id)
+        self.assertEqual(_extraer_ids(inversa), ["C01", "C02", "C03", "C04", "C05"])
+
+        mezclada = [
+            CancionAux("C04", "Zombie", "Cranberries", 306),
+            CancionAux("C01", "Alive", "Pearl Jam", 341),
+            CancionAux("C03", "Song 2", "Blur", 122),
+            CancionAux("C05", "Lithium", "Nirvana", 257),
+            CancionAux("C02", "Creep", "Radiohead", 238),
+        ]
+        quicksort_array(mezclada, _clave_duracion)
+        self.assertEqual(_extraer_ids(mezclada), ["C03", "C02", "C05", "C04", "C01"])
+
+    def test_duplicados_y_coherencia_con_insercion(self):
+        v_qs = [
+            CancionAux("C01", "A", "Artista", 200),
+            CancionAux("C02", "B", "Artista", 200),
+            CancionAux("C03", "C", "Artista", 100),
+            CancionAux("C04", "D", "Artista", 200),
+            CancionAux("C05", "E", "Artista", 100),
+            CancionAux("C06", "F", "Artista", 300),
+            CancionAux("C07", "G", "Artista", 100),
+        ]
+        v_ins = list(v_qs)
+        quicksort_array(v_qs, _clave_duracion)
+        ordenar_insercion_array(v_ins, _clave_duracion)
+        i = 0
+        while i < len(v_qs):
+            self.assertEqual(v_qs[i].duracion, v_ins[i].duracion)
+            i = i + 1
+
+    def test_todos_iguales_y_dos_elementos(self):
+        iguales = [
+            CancionAux("C01", "A", "Artista", 150),
+            CancionAux("C02", "B", "Artista", 150),
+            CancionAux("C03", "C", "Artista", 150),
+            CancionAux("C04", "D", "Artista", 150),
+        ]
+        quicksort_array(iguales, _clave_duracion)
+        self.assertEqual(len(iguales), 4)
+        i = 0
+        while i < len(iguales):
+            self.assertEqual(iguales[i].duracion, 150)
+            i = i + 1
+
+        dos = [
+            CancionAux("C02", "B", "Artista", 200),
+            CancionAux("C01", "A", "Artista", 100),
+        ]
+        quicksort_array(dos, _clave_id)
+        self.assertEqual(_extraer_ids(dos), ["C01", "C02"])
+
+    def test_claves_texto(self):
+        v = [
+            CancionAux("C01", "Wonderwall", "Oasis", 258),
+            CancionAux("C02", "Alive", "Pearl Jam", 341),
+            CancionAux("C03", "Creep", "Radiohead", 238),
+        ]
+        quicksort_array(v, _clave_titulo)
+        self.assertEqual(_extraer_ids(v), ["C02", "C03", "C01"])
 
 
 if __name__ == "__main__":
