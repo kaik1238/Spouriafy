@@ -431,5 +431,116 @@ class TestCola(unittest.TestCase):
         self.assertEqual(len(c), 0)
 
 
+from estructuras import HistorialLimitado
+
+
+class TestHistorialLimitado(unittest.TestCase):
+    def _verificar_enlaces(self, h, esperados):
+        self.assertEqual(len(h), len(esperados))
+        if len(esperados) == 0:
+            self.assertTrue(h.es_vacia())
+            self.assertIsNone(h._cima)
+            self.assertIsNone(h._fondo)
+            return
+
+        self.assertFalse(h.es_vacia())
+        self.assertIsNone(h._cima.ant)
+        self.assertIsNone(h._fondo.sig)
+
+        ida = []
+        actual = h._cima
+        while actual is not None:
+            ida.append(actual.dato)
+            actual = actual.sig
+        self.assertEqual(ida, esperados)
+
+        vuelta = []
+        actual = h._fondo
+        while actual is not None:
+            vuelta.append(actual.dato)
+            actual = actual.ant
+
+        esperados_al_reves = []
+        i = len(esperados) - 1
+        while i >= 0:
+            esperados_al_reves.append(esperados[i])
+            i = i - 1
+        self.assertEqual(vuelta, esperados_al_reves)
+
+    def test_capacidad_invalida_value_error(self):
+        with self.assertRaises(ValueError):
+            HistorialLimitado(0)
+        with self.assertRaises(ValueError):
+            HistorialLimitado(-3)
+        with self.assertRaises(ValueError):
+            HistorialLimitado(True)
+        with self.assertRaises(ValueError):
+            HistorialLimitado(False)
+        with self.assertRaises(ValueError):
+            HistorialLimitado(2.5)
+        with self.assertRaises(ValueError):
+            HistorialLimitado("3")
+
+    def test_historial_vacio_inicial(self):
+        h = HistorialLimitado(3)
+        self._verificar_enlaces(h, [])
+        with self.assertRaises(IndexError):
+            h.desapilar()
+        with self.assertRaises(IndexError):
+            h.cima()
+        with self.assertRaises(IndexError):
+            h.fondo()
+
+    def test_capacidad_uno_descarta_anterior(self):
+        h = HistorialLimitado(1)
+        h.apilar("C001")
+        self._verificar_enlaces(h, ["C001"])
+        self.assertIs(h._cima, h._fondo)
+
+        h.apilar("C002")
+        self._verificar_enlaces(h, ["C002"])
+        self.assertEqual(h.cima(), "C002")
+        self.assertEqual(h.fondo(), "C002")
+        self.assertIs(h._cima, h._fondo)
+
+        self.assertEqual(h.desapilar(), "C002")
+        self._verificar_enlaces(h, [])
+
+    def test_descarte_mas_antiguo_al_superar_capacidad(self):
+        h = HistorialLimitado(3)
+        h.apilar("C001")
+        h.apilar("C002")
+        h.apilar("C003")
+        self._verificar_enlaces(h, ["C003", "C002", "C001"])
+        self.assertEqual(h.cima(), "C003")
+        self.assertEqual(h.fondo(), "C001")
+
+        h.apilar("C004")
+        self._verificar_enlaces(h, ["C004", "C003", "C002"])
+        self.assertEqual(h.cima(), "C004")
+        self.assertEqual(h.fondo(), "C002")
+
+        h.apilar("C005")
+        self._verificar_enlaces(h, ["C005", "C004", "C003"])
+        self.assertEqual(h.cima(), "C005")
+        self.assertEqual(h.fondo(), "C003")
+
+    def test_desapilar_y_reutilizar(self):
+        h = HistorialLimitado(3)
+        h.apilar("A")
+        h.apilar("B")
+        h.apilar("C")
+        self.assertEqual(h.desapilar(), "C")
+        self._verificar_enlaces(h, ["B", "A"])
+        self.assertEqual(h.desapilar(), "B")
+        self._verificar_enlaces(h, ["A"])
+        self.assertEqual(h.desapilar(), "A")
+        self._verificar_enlaces(h, [])
+
+        h.apilar("X")
+        h.apilar("Y")
+        self._verificar_enlaces(h, ["Y", "X"])
+
+
 if __name__ == "__main__":
     unittest.main()
