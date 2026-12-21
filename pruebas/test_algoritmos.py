@@ -284,6 +284,118 @@ class TestOrdenarInsercionArray(unittest.TestCase):
         self.assertEqual(_extraer_ids(catalogo), ["C02", "C03", "C01"])
 
 
+class TestBusquedaSecuencial(unittest.TestCase):
+    def test_vacia_y_un_elemento(self):
+        self.assertIsNone(busqueda_secuencial([], "C01"))
+
+        c1 = CancionAux("C01", "Creep", "Radiohead", 238)
+        self.assertIs(busqueda_secuencial([c1], "C01"), c1)
+        self.assertIsNone(busqueda_secuencial([c1], "C99"))
+
+    def test_varios_extremos_centro_e_inexistente(self):
+        c1 = CancionAux("C03", "Song 2", "Blur", 122)
+        c2 = CancionAux("C01", "Alive", "Pearl Jam", 341)
+        c3 = CancionAux("C05", "Lithium", "Nirvana", 257)
+        c4 = CancionAux("C02", "Creep", "Radiohead", 238)
+        c5 = CancionAux("C04", "Zombie", "Cranberries", 306)
+        v = [c1, c2, c3, c4, c5]
+
+        # Funciona aunque el array no este ordenado
+        self.assertIs(busqueda_secuencial(v, "C03"), c1)
+        self.assertIs(busqueda_secuencial(v, "C05"), c3)
+        self.assertIs(busqueda_secuencial(v, "C04"), c5)
+        self.assertIsNone(busqueda_secuencial(v, "C00"))
+        self.assertIsNone(busqueda_secuencial(v, "C99"))
+
+    def test_id_repetido_devuelve_primera(self):
+        primera = CancionAux("C01", "Primera", "A", 100)
+        segunda = CancionAux("C01", "Segunda", "B", 200)
+        self.assertIs(busqueda_secuencial([primera, segunda], "C01"), primera)
+
+
+class TestBusquedaBinariaIter(unittest.TestCase):
+    def test_vacia_y_un_elemento(self):
+        self.assertIsNone(busqueda_binaria_iter([], "C01"))
+
+        c1 = CancionAux("C01", "Creep", "Radiohead", 238)
+        self.assertIs(busqueda_binaria_iter([c1], "C01"), c1)
+        self.assertIsNone(busqueda_binaria_iter([c1], "C00"))
+        self.assertIsNone(busqueda_binaria_iter([c1], "C02"))
+
+    def test_varios_extremos_centro_e_inexistente(self):
+        v = [
+            CancionAux("C01", "A", "Artista", 100),
+            CancionAux("C03", "B", "Artista", 120),
+            CancionAux("C05", "C", "Artista", 140),
+            CancionAux("C07", "D", "Artista", 160),
+            CancionAux("C09", "E", "Artista", 180),
+        ]
+        # Extremos y centro
+        self.assertIs(busqueda_binaria_iter(v, "C01"), v[0])
+        self.assertIs(busqueda_binaria_iter(v, "C05"), v[2])
+        self.assertIs(busqueda_binaria_iter(v, "C09"), v[4])
+        # Resto de elementos
+        self.assertIs(busqueda_binaria_iter(v, "C03"), v[1])
+        self.assertIs(busqueda_binaria_iter(v, "C07"), v[3])
+        # Inexistentes: menor, intermedio y mayor
+        self.assertIsNone(busqueda_binaria_iter(v, "C00"))
+        self.assertIsNone(busqueda_binaria_iter(v, "C04"))
+        self.assertIsNone(busqueda_binaria_iter(v, "C99"))
+
+    def test_longitud_par(self):
+        v = [
+            CancionAux("C02", "A", "Artista", 100),
+            CancionAux("C04", "B", "Artista", 120),
+            CancionAux("C06", "C", "Artista", 140),
+            CancionAux("C08", "D", "Artista", 160),
+        ]
+        self.assertIs(busqueda_binaria_iter(v, "C02"), v[0])
+        self.assertIs(busqueda_binaria_iter(v, "C04"), v[1])
+        self.assertIs(busqueda_binaria_iter(v, "C06"), v[2])
+        self.assertIs(busqueda_binaria_iter(v, "C08"), v[3])
+        self.assertIsNone(busqueda_binaria_iter(v, "C05"))
+
+
+class TestBusquedaBinariaRec(unittest.TestCase):
+    def test_vacia_y_un_elemento(self):
+        self.assertIsNone(busqueda_binaria_rec([], "C01", 0, -1))
+
+        c1 = CancionAux("C01", "Creep", "Radiohead", 238)
+        self.assertIs(busqueda_binaria_rec([c1], "C01", 0, 0), c1)
+        self.assertIsNone(busqueda_binaria_rec([c1], "C00", 0, 0))
+        self.assertIsNone(busqueda_binaria_rec([c1], "C02", 0, 0))
+
+    def test_varios_extremos_centro_e_inexistente(self):
+        v = [
+            CancionAux("C01", "A", "Artista", 100),
+            CancionAux("C03", "B", "Artista", 120),
+            CancionAux("C05", "C", "Artista", 140),
+            CancionAux("C07", "D", "Artista", 160),
+            CancionAux("C09", "E", "Artista", 180),
+        ]
+        fin = len(v) - 1
+        self.assertIs(busqueda_binaria_rec(v, "C01", 0, fin), v[0])
+        self.assertIs(busqueda_binaria_rec(v, "C05", 0, fin), v[2])
+        self.assertIs(busqueda_binaria_rec(v, "C09", 0, fin), v[4])
+        self.assertIs(busqueda_binaria_rec(v, "C03", 0, fin), v[1])
+        self.assertIs(busqueda_binaria_rec(v, "C07", 0, fin), v[3])
+        self.assertIsNone(busqueda_binaria_rec(v, "C00", 0, fin))
+        self.assertIsNone(busqueda_binaria_rec(v, "C06", 0, fin))
+        self.assertIsNone(busqueda_binaria_rec(v, "C99", 0, fin))
+
+    def test_subrango(self):
+        v = [
+            CancionAux("C01", "A", "Artista", 100),
+            CancionAux("C03", "B", "Artista", 120),
+            CancionAux("C05", "C", "Artista", 140),
+            CancionAux("C07", "D", "Artista", 160),
+            CancionAux("C09", "E", "Artista", 180),
+        ]
+        self.assertIs(busqueda_binaria_rec(v, "C05", 1, 3), v[2])
+        self.assertIsNone(busqueda_binaria_rec(v, "C01", 1, 3))
+        self.assertIsNone(busqueda_binaria_rec(v, "C09", 1, 3))
+
+
 
 if __name__ == "__main__":
     unittest.main()
