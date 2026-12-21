@@ -428,12 +428,107 @@ def experimento_3_d1_rec_vs_iter() -> None:
     print("Gráfica guardada en:", ruta)
 
 
+# =============================================================================
+# EXPERIMENTO 4: Insertar en medio (ListaDoble vs list.insert de Python)
+# =============================================================================
+
+
+def experimento_4_insertar_en_medio() -> None:
+    rng = random.Random(42)
+    tamanos = [500, 1000, 2000, 4000, 8000, 16000, 32000]
+    inserciones = 600
+    repeticiones = 10
+
+    t_lista_doble = []
+    t_python_list = []
+
+    _imprimir_tabla_cabecera(
+        "EXPERIMENTO 4: Insertar en medio (600 inserciones, media por inserción en µs)",
+        [
+            f"{'n':>7}",
+            f"{'ListaDoble (µs)':>18}",
+            f"{'list.insert (µs)':>19}",
+            f"{'Ratio LD':>12}",
+            f"{'Ratio list':>13}",
+        ],
+    )
+
+    idx = 0
+    while idx < len(tamanos):
+        n = tamanos[idx]
+        datos_base = generar_canciones_ordenadas_id(n, rng)
+        nueva = Cancion("C99999", "Extra", "Artista", 180)
+        mitad = n // 2
+
+        m_ld = []
+        m_py = []
+        r = 0
+        while r < repeticiones:
+            # Preparamos la ListaDoble y obtenemos la referencia al nodo central
+            lista_ld = construir_lista_doble(datos_base)
+            nodo_medio = lista_ld.primero
+            pasos = 0
+            while pasos < mitad:
+                nodo_medio = nodo_medio.sig
+                pasos = pasos + 1
+
+            # Medimos únicamente insertar_despues teniendo ya la referencia
+            inicio = time.perf_counter()
+            k = 0
+            while k < inserciones:
+                lista_ld.insertar_despues(nodo_medio, nueva)
+                k = k + 1
+            us_ld = ((time.perf_counter() - inicio) * 1000000.0) / inserciones
+            m_ld.append(us_ld)
+
+            # Preparamos copia de la list de Python y medimos insert(n // 2, x)
+            lista_py = list(datos_base)
+            inicio = time.perf_counter()
+            k = 0
+            while k < inserciones:
+                lista_py.insert(mitad, nueva)
+                k = k + 1
+            us_py = ((time.perf_counter() - inicio) * 1000000.0) / inserciones
+            m_py.append(us_py)
+            r = r + 1
+
+        avg_ld = _media(m_ld)
+        avg_py = _media(m_py)
+        t_lista_doble.append(avg_ld)
+        t_python_list.append(avg_py)
+
+        if idx == 0:
+            ratio_ld = "-"
+            ratio_py = "-"
+        else:
+            ratio_ld = f"{avg_ld / t_lista_doble[idx - 1]:.2f}x"
+            ratio_py = f"{avg_py / t_python_list[idx - 1]:.2f}x"
+
+        print(f"{n:>7}{avg_ld:>18.3f}{avg_py:>19.3f}{ratio_ld:>12}{ratio_py:>13}")
+        idx = idx + 1
+
+    fig, ax = plt.subplots(figsize=(8.2, 4.8))
+    ax.plot(tamanos, t_lista_doble, marker="o", label="ListaDoble.insertar_despues O(1)")
+    ax.plot(tamanos, t_python_list, marker="s", label="list.insert(n // 2, x) O(n)")
+    ax.set_title("Experimento 4: Insertar en medio (con referencia al nodo)")
+    ax.set_xlabel("Tamaño inicial (n)")
+    ax.set_ylabel("Tiempo medio por inserción (µs)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    ax.legend()
+    fig.tight_layout()
+    ruta = os.path.join(CARPETA_GRAFICAS, "exp4_insertar_en_medio.png")
+    fig.savefig(ruta, dpi=140)
+    plt.close(fig)
+    print("Gráfica guardada en:", ruta)
+
+
 
 def main() -> None:
     asegurar_carpeta_graficas()
     experimento_1_busquedas()
     experimento_2_ordenacion_lista()
     experimento_3_d1_rec_vs_iter()
+    experimento_4_insertar_en_medio()
 
 
 if __name__ == "__main__":
