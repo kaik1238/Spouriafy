@@ -1,4 +1,18 @@
+import os
+import sys
 import unittest
+
+# Añadimos la carpeta principal para poder ejecutar este archivo directamente
+ruta_raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ruta_raiz not in sys.path:
+    sys.path.insert(0, ruta_raiz)
+
+from algoritmos import (
+    busqueda_binaria_iter,
+    busqueda_binaria_rec,
+    busqueda_secuencial,
+    ordenar_insercion_array,
+)
 from estructuras import Nodo, ListaDoble
 
 
@@ -167,6 +181,108 @@ class TestAleatorio(unittest.TestCase):
             self.assertTrue(any(nodo is x for x in barajados))  # cada Nodo original sigue ahi
         # Comprobamos que ListaDoble sigue en su orden original
         self.assertEqual([lista.primero.dato.id, lista.primero.sig.dato.id, lista.ultimo.dato.id], ["C1", "C2", "C3"])
+
+
+# =============================================================================
+# PRUEBAS DE ALGORITMOS DE CATALOGO (NICOLAS - PARTE B4 Y EXTRA)
+# =============================================================================
+
+
+def _extraer_ids(v: list) -> list:
+    """Devuelve una lista con los ids de las canciones en el orden actual de v."""
+    ids = []
+    i = 0
+    while i < len(v):
+        ids.append(v[i].id)
+        i = i + 1
+    return ids
+
+
+def _clave_id(c):
+    return c.id
+
+
+def _clave_titulo(c):
+    return c.titulo
+
+
+def _clave_artista(c):
+    return c.artista
+
+
+def _clave_duracion(c):
+    return c.duracion
+
+
+class TestOrdenarInsercionArray(unittest.TestCase):
+    def test_vacia_y_un_elemento(self):
+        vacia = []
+        ordenar_insercion_array(vacia, _clave_id)
+        self.assertEqual(vacia, [])
+
+        c1 = CancionAux("C01", "Creep", "Radiohead", 238)
+        uno = [c1]
+        ordenar_insercion_array(uno, _clave_id)
+        self.assertEqual(len(uno), 1)
+        self.assertIs(uno[0], c1)
+
+    def test_ya_ordenada_e_inversa_y_mezclada(self):
+        ordenada = [
+            CancionAux("C01", "A", "Artista 1", 100),
+            CancionAux("C02", "B", "Artista 2", 200),
+            CancionAux("C03", "C", "Artista 3", 300),
+            CancionAux("C04", "D", "Artista 4", 400),
+        ]
+        ref_lista = ordenada
+        ordenar_insercion_array(ordenada, _clave_id)
+        self.assertIs(ordenada, ref_lista)
+        self.assertEqual(_extraer_ids(ordenada), ["C01", "C02", "C03", "C04"])
+
+        inversa = [
+            CancionAux("C04", "D", "Artista 4", 400),
+            CancionAux("C03", "C", "Artista 3", 300),
+            CancionAux("C02", "B", "Artista 2", 200),
+            CancionAux("C01", "A", "Artista 1", 100),
+        ]
+        ordenar_insercion_array(inversa, _clave_id)
+        self.assertEqual(_extraer_ids(inversa), ["C01", "C02", "C03", "C04"])
+
+        mezclada = [
+            CancionAux("C03", "Song 2", "Blur", 122),
+            CancionAux("C01", "Alive", "Pearl Jam", 341),
+            CancionAux("C05", "Lithium", "Nirvana", 257),
+            CancionAux("C02", "Creep", "Radiohead", 238),
+            CancionAux("C04", "Zombie", "Cranberries", 306),
+        ]
+        ordenar_insercion_array(mezclada, _clave_duracion)
+        self.assertEqual(_extraer_ids(mezclada), ["C03", "C02", "C05", "C04", "C01"])
+
+    def test_estabilidad(self):
+        c1 = CancionAux("C01", "Alpha", "Nirvana", 200)
+        c2 = CancionAux("C02", "Beta", "Oasis", 150)
+        c3 = CancionAux("C03", "Gamma", "Nirvana", 100)
+        c4 = CancionAux("C04", "Delta", "Oasis", 150)
+        c5 = CancionAux("C05", "Epsilon", "Nirvana", 200)
+        catalogo = [c1, c2, c3, c4, c5]
+
+        # Ordenar por duracion primero y luego por artista debe conservar el orden por duracion
+        ordenar_insercion_array(catalogo, _clave_duracion)
+        ordenar_insercion_array(catalogo, _clave_artista)
+        self.assertEqual(_extraer_ids(catalogo), ["C03", "C01", "C05", "C02", "C04"])
+        self.assertIs(catalogo[1], c1)
+        self.assertIs(catalogo[2], c5)
+        self.assertIs(catalogo[3], c2)
+        self.assertIs(catalogo[4], c4)
+
+    def test_claves_texto(self):
+        catalogo = [
+            CancionAux("C01", "Wonderwall", "Oasis", 258),
+            CancionAux("C02", "Alive", "Pearl Jam", 341),
+            CancionAux("C03", "Creep", "Radiohead", 238),
+        ]
+        ordenar_insercion_array(catalogo, _clave_titulo)
+        self.assertEqual(_extraer_ids(catalogo), ["C02", "C03", "C01"])
+
 
 
 if __name__ == "__main__":
