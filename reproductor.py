@@ -42,6 +42,8 @@ class Reproductor:
         self.deshacer = Pila()
         self.peticiones = Cola()
         self.deshacer_general = deshacer_general
+        # bandera para controlar si al llegar al final volvemos a la primera
+        self.repetir = False
 
     def _buscar_en_catalogo(self, id_cancion: str, usar_recursiva: bool = False):
         """Busca una canción por id en el catálogo ordenado mediante búsqueda binaria."""
@@ -102,6 +104,8 @@ class Reproductor:
             self._cmd_historial(arg)
         elif comando == "MOSTRAR":
             self._cmd_mostrar()
+        elif comando == "REPETIR":
+            self._cmd_repetir(arg)
         else:
             print(f"Comando desconocido: {comando}")
 
@@ -184,6 +188,9 @@ class Reproductor:
             return
         if self.actual.sig is not None:
             self._sonar(self.actual.sig)
+        elif self.repetir:
+            # con repetir activado saltamos al primer nodo sin hacer circular la lista
+            self._sonar(self.lista.primero)
         else:
             print(f"Fin de la lista. Sigue sonando: {self.actual.dato}")
 
@@ -419,3 +426,15 @@ class Reproductor:
             print(f"{prefijo}{pos}. {nodo.dato}")
             nodo = nodo.sig
             pos += 1
+
+    def _cmd_repetir(self, arg: str) -> None:
+        # activamos o desactivamos la vuelta al inicio al pulsar siguiente en la ultima
+        modo = arg.lower()
+        if modo == "on":
+            self.repetir = True
+            print("Modo repetir: on")
+        elif modo == "off":
+            self.repetir = False
+            print("Modo repetir: off")
+        else:
+            print("Error: uso REPETIR <on|off>")
