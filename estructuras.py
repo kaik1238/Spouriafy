@@ -139,8 +139,38 @@ class ListaDoble:
         # restamos uno al contador total de canciones
         self.n -= 1
 
-    def buscar(self, id: str) -> Nodo | None: ... # E1
-    def indice(self, nodo: Nodo) -> int: ...
+    def buscar(self, id: str) -> Nodo | None:
+        # busqueda secuencial empezando siempre por el primer nodo
+        actual = self.primero
+        while actual is not None:
+            # miramos si el dato es un objeto cancion con atributo id
+            if hasattr(actual.dato, "id"):
+                # si esta repetida devolvemos siempre la primer aparicion
+                if actual.dato.id == id:
+                    return actual
+            elif actual.dato == id:
+                return actual
+            # pasamos al siguiente nodo de la lista
+            actual = actual.sig
+        # si llegamos al final sin encontrarlo devolvemos None
+        return None
+
+    def indice(self, nodo: Nodo) -> int:
+        # si nos pasan None directamente lanzamos error
+        if nodo is None:
+            raise ValueError("El nodo no puede ser None")
+        # recorremos desde el inicio contando posiciones desde cero
+        aux = self.primero
+        pos = 0
+        while aux is not None:
+            # comparamos identidad con is para distinguir canciones repetidas
+            if aux is nodo:
+                return pos
+            aux = aux.sig
+            pos = pos + 1
+        # si termina el bucle es que ese nodo no estaba en la lista
+        raise ValueError("El nodo no pertenece a la lista")
+
     def duracion_total_rec(self) -> int: ... # D1
     def duracion_total_iter(self) -> int: ... # D1 (comparación)
     def canciones_de(self, artista: str) -> list[str]: ... # D2
