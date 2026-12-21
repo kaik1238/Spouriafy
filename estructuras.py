@@ -266,3 +266,111 @@ class Cola:
         """Devuelve el número de elementos almacenados en la cola."""
         return self.n
 
+
+# =============================================================================
+# AMPLIACIÓN OPCIONAL: HISTORIAL LIMITADO (últimas N canciones)
+# =============================================================================
+# Análisis para el informe: ¿sigue siendo una Pila la estructura adecuada?
+#
+# - En el historial ilimitado obligatorio (B4), solo necesitamos apilar la
+#   canción más reciente y consultar/extraer desde la cima: una Pila enlazada
+#   simple resuelve todas las operaciones en O(1).
+# - Cuando limitamos el historial a las últimas N canciones, al insertar una
+#   canción nueva con el historial lleno hay que descartar la más antigua (el
+#   fondo de la pila).
+# - En una Pila enlazada simple, los punteros solo apuntan desde la cima hacia
+#   el fondo: descartar el elemento más antiguo exige recorrer hasta el
+#   penúltimo nodo, lo que cuesta O(N) en cada inserción cuando está lleno.
+#   Incluso añadir un puntero al fondo no basta, porque al borrar el último
+#   nodo necesitamos acceder al anterior para actualizar dicho puntero.
+# - Por tanto, una Pila simple deja de ser la estructura óptima. En su lugar
+#   conviene una estructura doblemente enlazada (ColaDoble / ListaDoble) usando
+#   Nodo (con referencias ant y sig) y punteros a ambos extremos (_cima para la
+#   canción más reciente y _fondo para la más antigua):
+#     * apilar (insertar en _cima):        O(1)
+#     * descartar el más antiguo (_fondo): O(1) gracias a _fondo.ant
+#     * desapilar / cima / fondo / len:    O(1)
+# - Como alternativa con array circular de tamaño fijo N también se lograría
+#   O(1) amortizado/exacto en ambos extremos con menos memoria por elemento
+#   (sin punteros ant/sig), pero dentro de las normas de estructuras enlazadas
+#   propias la lista doblemente enlazada / cola doble es la elección adecuada.
+#   Nota: el historial obligatorio de B4 (Pila) se mantiene intacto.
+# =============================================================================
+
+
+class HistorialLimitado:
+    """Historial acotado a las N canciones más recientes (doblemente enlazado).
+
+    Todas las operaciones son O(1): se inserta y consulta por _cima (la más
+    reciente) y, si se supera la capacidad, se descarta por _fondo (la más
+    antigua).
+    """
+
+    def __init__(self, capacidad: int):
+        if isinstance(capacidad, bool) or not isinstance(capacidad, int) or capacidad <= 0:
+            raise ValueError("La capacidad debe ser un entero mayor que 0")
+        self.capacidad = capacidad
+        self._cima = None
+        self._fondo = None
+        self.n = 0
+
+    def apilar(self, x) -> None:
+        """Añade x como elemento más reciente y descarta el más antiguo si supera capacidad."""
+        nuevo = Nodo(x)
+        if self.es_vacia():
+            self._cima = nuevo
+            self._fondo = nuevo
+            self.n = 1
+            return
+
+        nuevo.sig = self._cima
+        self._cima.ant = nuevo
+        self._cima = nuevo
+        self.n = self.n + 1
+
+        if self.n > self.capacidad:
+            # Descartamos el nodo más antiguo (_fondo) en O(1)
+            antiguo = self._fondo
+            self._fondo = antiguo.ant
+            self._fondo.sig = None
+            antiguo.ant = None
+            antiguo.sig = None
+            self.n = self.n - 1
+
+    def desapilar(self):
+        """Elimina y devuelve el elemento más reciente; lanza IndexError si está vacío."""
+        if self.es_vacia():
+            raise IndexError("Historial vacío")
+        nodo = self._cima
+        dato = nodo.dato
+        if self._cima is self._fondo:
+            self._cima = None
+            self._fondo = None
+        else:
+            self._cima = nodo.sig
+            self._cima.ant = None
+        nodo.ant = None
+        nodo.sig = None
+        self.n = self.n - 1
+        return dato
+
+    def cima(self):
+        """Devuelve el elemento más reciente sin eliminarlo; IndexError si vacío."""
+        if self.es_vacia():
+            raise IndexError("Historial vacío")
+        return self._cima.dato
+
+    def fondo(self):
+        """Devuelve el elemento más antiguo sin eliminarlo; IndexError si vacío."""
+        if self.es_vacia():
+            raise IndexError("Historial vacío")
+        return self._fondo.dato
+
+    def es_vacia(self) -> bool:
+        """Indica si el historial no contiene elementos."""
+        return self.n == 0
+
+    def __len__(self) -> int:
+        """Devuelve el número de elementos almacenados actualmente."""
+        return self.n
+
