@@ -78,7 +78,33 @@ class ListaDoble:
         self.n += 1
         return nuevo
 
-    def insertar_en(self, i: int, dato) -> Nodo: ...
+    def insertar_en(self, i: int, dato) -> Nodo:
+        # comprobamos que el indice pedido este dentro de los limites validos
+        if i < 0 or i > self.n:
+            raise IndexError("Posicion fuera de rango")
+
+        # si piden al final o la lista esta vacia reutilizamos insertar al final
+        if i == self.n:
+            return self.insertar_final(dato)
+
+        # si piden en la posicion cero ponemos el nodo delante del primero
+        if i == 0:
+            nuevo = Nodo(dato)
+            nuevo.sig = self.primero
+            self.primero.ant = nuevo
+            self.primero = nuevo
+            self.n = self.n + 1
+            return nuevo
+
+        # avanzamos desde el principio asta llegar al nodo anterior a esa posicion
+        actual = self.primero
+        pos = 0
+        while pos < i - 1:
+            actual = actual.sig
+            pos = pos + 1
+        # insertamos justo detras de ese nodo aprovechando el metodo anterior
+        return self.insertar_despues(actual, dato)
+
     def eliminar(self, nodo: Nodo) -> None: ...
     def buscar(self, id: str) -> Nodo | None: ... # E1
     def indice(self, nodo: Nodo) -> int: ...
