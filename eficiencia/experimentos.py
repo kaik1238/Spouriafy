@@ -310,11 +310,130 @@ def experimento_2_ordenacion_lista() -> None:
     print("Gráfica guardada en:", ruta)
 
 
+# =============================================================================
+# EXPERIMENTO 3: D1 recursiva vs iterativa y límite de recursión
+# =============================================================================
+
+
+def experimento_3_d1_rec_vs_iter() -> None:
+    rng = random.Random(42)
+    limite = sys.getrecursionlimit()
+    repeticiones = 15
+
+    # Buscamos con precisión el primer tamaño n donde falla duracion_total_rec
+    n_fallo = None
+    n_prueba = limite - 150
+    if n_prueba < 1:
+        n_prueba = 1
+    while n_prueba <= limite + 100:
+        datos_tmp = generar_canciones_ordenadas_id(n_prueba, rng)
+        lista_tmp = construir_lista_doble(datos_tmp)
+        try:
+            lista_tmp.duracion_total_rec()
+        except RecursionError:
+            n_fallo = n_prueba
+            break
+        n_prueba = n_prueba + 1
+
+    print("")
+    print("=" * 78)
+    print(f"EXPERIMENTO 3: D1 recursiva vs iterativa (sys.getrecursionlimit() = {limite})")
+    print("=" * 78)
+    if n_fallo is not None:
+        print(f"Límite exacto observado: duracion_total_rec() funciona hasta n = {n_fallo - 1}")
+        print(f"Primer tamaño que lanza RecursionError: n = {n_fallo}")
+    else:
+        print("No se alcanzó RecursionError en el rango probado.")
+
+    candidatos = [100, 200, 300, 400, 500, 600, 700, 800, 900]
+    tamanos = []
+    i = 0
+    while i < len(candidatos):
+        if n_fallo is None or candidatos[i] < n_fallo:
+            tamanos.append(candidatos[i])
+        i = i + 1
+    if n_fallo is not None and n_fallo - 1 > tamanos[len(tamanos) - 1]:
+        tamanos.append(n_fallo - 1)
+
+    t_rec = []
+    t_iter = []
+    print("-" * 78)
+    print(f"{'n':>7}{'Rec (µs)':>16}{'Iter (µs)':>14}{'Rec / Iter':>14}")
+    print("-" * 78)
+
+    idx = 0
+    while idx < len(tamanos):
+        n = tamanos[idx]
+        datos = generar_canciones_ordenadas_id(n, rng)
+        lista = construir_lista_doble(datos)
+
+        m_rec = []
+        m_iter = []
+        r = 0
+        while r < repeticiones:
+            inicio = time.perf_counter()
+            lista.duracion_total_rec()
+            m_rec.append((time.perf_counter() - inicio) * 1000000.0)
+
+            inicio = time.perf_counter()
+            lista.duracion_total_iter()
+            m_iter.append((time.perf_counter() - inicio) * 1000000.0)
+            r = r + 1
+
+        us_rec = _media(m_rec)
+        us_iter = _media(m_iter)
+        t_rec.append(us_rec)
+        t_iter.append(us_iter)
+        print(f"{n:>7}{us_rec:>16.2f}{us_iter:>14.2f}{us_rec / us_iter:>13.2f}x")
+        idx = idx + 1
+
+    # Mostramos también cómo la iterativa sigue funcionando en tamaños grandes
+    tamanos_extra = [2000, 4000, 8000]
+    print("-" * 78)
+    print("Tamaños donde solo la versión iterativa funciona:")
+    idx = 0
+    while idx < len(tamanos_extra):
+        n = tamanos_extra[idx]
+        datos = generar_canciones_ordenadas_id(n, rng)
+        lista = construir_lista_doble(datos)
+        m_iter = []
+        r = 0
+        while r < 5:
+            inicio = time.perf_counter()
+            lista.duracion_total_iter()
+            m_iter.append((time.perf_counter() - inicio) * 1000000.0)
+            r = r + 1
+        print(f"{n:>7}{'RecursionError':>16}{_media(m_iter):>14.2f}{'-':>14}")
+        idx = idx + 1
+
+    fig, ax = plt.subplots(figsize=(8.2, 4.8))
+    ax.plot(tamanos, t_rec, marker="o", label="duracion_total_rec (recursiva)")
+    ax.plot(tamanos, t_iter, marker="s", label="duracion_total_iter (iterativa)")
+    if n_fallo is not None:
+        ax.axvline(
+            n_fallo,
+            color="tab:red",
+            linestyle="--",
+            label=f"RecursionError en n = {n_fallo}",
+        )
+    ax.set_title(f"Experimento 3: D1 recursiva vs iterativa (límite = {limite})")
+    ax.set_xlabel("Tamaño de la lista (n)")
+    ax.set_ylabel("Tiempo medio (µs)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    ax.legend()
+    fig.tight_layout()
+    ruta = os.path.join(CARPETA_GRAFICAS, "exp3_d1_rec_vs_iter.png")
+    fig.savefig(ruta, dpi=140)
+    plt.close(fig)
+    print("Gráfica guardada en:", ruta)
+
+
 
 def main() -> None:
     asegurar_carpeta_graficas()
     experimento_1_busquedas()
     experimento_2_ordenacion_lista()
+    experimento_3_d1_rec_vs_iter()
 
 
 if __name__ == "__main__":
