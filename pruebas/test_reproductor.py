@@ -656,6 +656,27 @@ class TestReproductor(unittest.TestCase):
         self.assertTrue(rep._nodo_en_lista(rep.actual))
         self.assertEqual(rep.actual.dato.id, "C004")
 
+    def test_repetir_on_y_off(self):
+        # probamos que con repetir activo siguiente vuelve al primer nodo al llegar al final
+        rep = Reproductor(self.catalogo)
+        salida_on = self._ejecutar_lineas(
+            rep,
+            ["AGREGAR C002", "AGREGAR C007", "REPETIR on", "SIGUIENTE", "SIGUIENTE"],
+        )
+        self.assertIn("Modo repetir: on", salida_on)
+        self.assertIs(rep.actual, rep.lista.primero)
+        self.assertEqual(rep.actual.dato.id, "C002")
+
+        # al apagarlo vuelve a quedarse en el final sin saltar al principio
+        salida_off = self._ejecutar_lineas(
+            rep,
+            ["SIGUIENTE", "REPETIR off", "SIGUIENTE", "REPETIR invalido"],
+        )
+        self.assertIn("Modo repetir: off", salida_off)
+        self.assertIn("Fin de la lista. Sigue sonando: C007", salida_off)
+        self.assertIn("Error: uso REPETIR <on|off>", salida_off)
+        self.assertIs(rep.actual, rep.lista.ultimo)
+
 
 if __name__ == "__main__":
     unittest.main()
