@@ -105,7 +105,40 @@ class ListaDoble:
         # insertamos justo detras de ese nodo aprovechando el metodo anterior
         return self.insertar_despues(actual, dato)
 
-    def eliminar(self, nodo: Nodo) -> None: ...
+    def eliminar(self, nodo: Nodo) -> None:
+        # no se puede borrar nada si la lista esta vacia
+        if self.es_vacia():
+            raise IndexError("La lista esta vacia")
+        # comprobamos que nos hayan pasado un nodo valido de la lista
+        if nodo is None:
+            raise ValueError("El nodo no puede ser None")
+        if nodo is not self.primero and nodo is not self.ultimo:
+            if nodo.ant is None or nodo.sig is None:
+                raise ValueError("El nodo no pertenece a la lista")
+
+        # primer caso borde el nodo es el unico que hay en la lista
+        if nodo is self.primero and nodo is self.ultimo:
+            self.primero = None
+            self.ultimo = None
+        # segundo caso borde borramos el primer nodo
+        elif nodo is self.primero:
+            self.primero = nodo.sig
+            self.primero.ant = None
+        # tercer caso borde borramos el ultimo nodo
+        elif nodo is self.ultimo:
+            self.ultimo = nodo.ant
+            self.ultimo.sig = None
+        # cuarto caso borde borramos un nodo que esta en medio
+        else:
+            nodo.ant.sig = nodo.sig
+            nodo.sig.ant = nodo.ant
+
+        # ponemos ant y sig a None para no dejar enlaces sueltos en memora
+        nodo.ant = None
+        nodo.sig = None
+        # restamos uno al contador total de canciones
+        self.n -= 1
+
     def buscar(self, id: str) -> Nodo | None: ... # E1
     def indice(self, nodo: Nodo) -> int: ...
     def duracion_total_rec(self) -> int: ... # D1
