@@ -42,7 +42,42 @@ class ListaDoble:
         self.n = self.n + 1
         return nuevo
 
-    def insertar_despues(self, nodo: Nodo, dato) -> Nodo: ...
+    def insertar_despues(self, nodo: Nodo, dato) -> Nodo:
+        # primer caso borde cuando la lista esta vacia
+        if self.es_vacia():
+            # si esta vacia no nos pueden pasar un nodo concreto
+            if nodo is not None:
+                raise ValueError("La lista esta vacia")
+            nuevo = Nodo(dato)
+            self.primero = nuevo
+            self.ultimo = nuevo
+            self.n = 1
+            return nuevo
+
+        # si la lista tiene cosas el nodo de referencia no puede ser vacio ni ajeno
+        if nodo is None:
+            raise ValueError("El nodo no puede ser None")
+        if nodo is not self.ultimo and nodo.sig is None:
+            raise ValueError("El nodo no pertenece a la lista")
+
+        # creamos el nuevo nodo que vamos a meter detras
+        nuevo = Nodo(dato)
+        # segundo caso borde insertar justo detras del ultimo nodo
+        if nodo is self.ultimo:
+            nuevo.ant = nodo
+            nodo.sig = nuevo
+            self.ultimo = nuevo
+        # tercer caso borde insertar en medio entre dos nodos
+        else:
+            nuevo.ant = nodo
+            nuevo.sig = nodo.sig
+            nodo.sig.ant = nuevo
+            nodo.sig = nuevo
+
+        # aumentamos el tamano de la lista y devolvemos el nodo creado
+        self.n += 1
+        return nuevo
+
     def insertar_en(self, i: int, dato) -> Nodo: ...
     def eliminar(self, nodo: Nodo) -> None: ...
     def buscar(self, id: str) -> Nodo | None: ... # E1
