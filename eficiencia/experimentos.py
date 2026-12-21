@@ -1,0 +1,321 @@
+import os
+import random
+import sys
+import time
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+# Añadimos la raíz del proyecto para importar los módulos propios
+RUTA_RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if RUTA_RAIZ not in sys.path:
+    sys.path.insert(0, RUTA_RAIZ)
+
+from algoritmos import (
+    busqueda_binaria_iter,
+    busqueda_binaria_rec,
+    busqueda_secuencial,
+    ordenar_insercion_array,
+)
+from cancion import Cancion
+from estructuras import ListaDoble
+
+CARPETA_GRAFICAS = os.path.join(os.path.dirname(__file__), "graficas")
+TAMANOS_BASE = [500, 1000, 2000, 4000, 8000]
+
+
+def asegurar_carpeta_graficas() -> None:
+    """Crea la carpeta eficiencia/graficas si todavía no existe."""
+    if not os.path.isdir(CARPETA_GRAFICAS):
+        os.makedirs(CARPETA_GRAFICAS)
+
+
+def _clave_duracion(cancion: Cancion) -> int:
+    return cancion.duracion
+
+
+def _media(valores: list) -> float:
+    """Calcula la media aritmética de una lista de tiempos."""
+    total = 0.0
+    i = 0
+    while i < len(valores):
+        total = total + valores[i]
+        i = i + 1
+    return total / len(valores)
+
+
+def generar_canciones_ordenadas_id(n: int, rng: random.Random) -> list:
+    """Genera n canciones con ids ordenados (C00000, C00001, ...) y duraciones aleatorias."""
+    canciones = []
+    i = 0
+    while i < n:
+        cid = "C" + str(i).zfill(5)
+        titulo = "Cancion " + str(i)
+        artista = "Artista " + str(rng.randint(1, 50))
+        duracion = rng.randint(60, 420)
+        canciones.append(Cancion(cid, titulo, artista, duracion))
+        i = i + 1
+    return canciones
+
+
+def generar_duraciones(n: int, caso: str, rng: random.Random) -> list:
+    """Genera una lista de n canciones según el caso: aleatorio, ordenado o inverso."""
+    canciones = []
+    i = 0
+    while i < n:
+        cid = "C" + str(i).zfill(5)
+        if caso == "ordenado":
+            duracion = i
+        elif caso == "inverso":
+            duracion = n - i
+        else:
+            duracion = rng.randint(1, n * 2)
+        canciones.append(Cancion(cid, "Titulo " + str(i), "Artista", duracion))
+        i = i + 1
+    return canciones
+
+
+def construir_lista_doble(canciones: list) -> ListaDoble:
+    """Copia las canciones en una ListaDoble nueva conservando el orden."""
+    lista = ListaDoble()
+    i = 0
+    while i < len(canciones):
+        lista.insertar_final(canciones[i])
+        i = i + 1
+    return lista
+
+
+def _imprimir_tabla_cabecera(titulo: str, columnas: list) -> None:
+    print("")
+    print("=" * 78)
+    print(titulo)
+    print("=" * 78)
+    linea = ""
+    i = 0
+    while i < len(columnas):
+        linea = linea + columnas[i]
+        i = i + 1
+    print(linea)
+    print("-" * 78)
+
+
+# =============================================================================
+# EXPERIMENTO 1: Búsqueda secuencial vs binaria (iterativa y recursiva)
+# =============================================================================
+
+
+def experimento_1_busquedas() -> None:
+    rng = random.Random(42)
+    num_busquedas = 1000
+    repeticiones = 5
+
+    t_sec = []
+    t_bin_iter = []
+    t_bin_rec = []
+
+    _imprimir_tabla_cabecera(
+        "EXPERIMENTO 1: Búsqueda secuencial vs binaria (media de 1.000 búsquedas)",
+        [
+            f"{'n':>7}",
+            f"{'Sec (ms)':>14}",
+            f"{'BinIter (ms)':>15}",
+            f"{'BinRec (ms)':>15}",
+            f"{'Ratio Sec':>12}",
+            f"{'Ratio BinI':>12}",
+        ],
+    )
+
+    idx = 0
+    while idx < len(TAMANOS_BASE):
+        n = TAMANOS_BASE[idx]
+        catalogo = generar_canciones_ordenadas_id(n, rng)
+
+        # Mitad IDs existentes (aleatorios) y mitad inexistentes
+        consultas = []
+        k = 0
+        while k < num_busquedas:
+            if k % 2 == 0:
+                pos = rng.randint(0, n - 1)
+                consultas.append(catalogo[pos].id)
+            else:
+                consultas.append("X" + str(rng.randint(0, n)).zfill(5))
+            k = k + 1
+
+        tiempos_s = []
+        tiempos_bi = []
+        tiempos_br = []
+        r = 0
+        while r < repeticiones:
+            inicio = time.perf_counter()
+            j = 0
+            while j < len(consultas):
+                busqueda_secuencial(catalogo, consultas[j])
+                j = j + 1
+            tiempos_s.append((time.perf_counter() - inicio) * 1000.0)
+
+            inicio = time.perf_counter()
+            j = 0
+            while j < len(consultas):
+                busqueda_binaria_iter(catalogo, consultas[j])
+                j = j + 1
+            tiempos_bi.append((time.perf_counter() - inicio) * 1000.0)
+
+            fin_cat = len(catalogo) - 1
+            inicio = time.perf_counter()
+            j = 0
+            while j < len(consultas):
+                busqueda_binaria_rec(catalogo, consultas[j], 0, fin_cat)
+                j = j + 1
+            tiempos_br.append((time.perf_counter() - inicio) * 1000.0)
+            r = r + 1
+
+        ms_s = _media(tiempos_s)
+        ms_bi = _media(tiempos_bi)
+        ms_br = _media(tiempos_br)
+        t_sec.append(ms_s)
+        t_bin_iter.append(ms_bi)
+        t_bin_rec.append(ms_br)
+
+        if idx == 0:
+            ratio_s = "-"
+            ratio_bi = "-"
+        else:
+            ratio_s = f"{ms_s / t_sec[idx - 1]:.2f}x"
+            ratio_bi = f"{ms_bi / t_bin_iter[idx - 1]:.2f}x"
+
+        print(
+            f"{n:>7}{ms_s:>14.3f}{ms_bi:>15.3f}{ms_br:>15.3f}{ratio_s:>12}{ratio_bi:>12}"
+        )
+        idx = idx + 1
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8))
+    ax1.plot(TAMANOS_BASE, t_sec, marker="o", label="Secuencial O(n)")
+    ax1.plot(TAMANOS_BASE, t_bin_iter, marker="s", label="Binaria iterativa O(log n)")
+    ax1.plot(TAMANOS_BASE, t_bin_rec, marker="^", label="Binaria recursiva O(log n)")
+    ax1.set_title("Escala lineal (1.000 búsquedas)")
+    ax1.set_xlabel("Tamaño del catálogo (n)")
+    ax1.set_ylabel("Tiempo medio (ms)")
+    ax1.grid(True, linestyle="--", alpha=0.5)
+    ax1.legend()
+
+    ax2.plot(TAMANOS_BASE, t_bin_iter, marker="s", color="tab:orange", label="Binaria iterativa")
+    ax2.plot(TAMANOS_BASE, t_bin_rec, marker="^", color="tab:green", label="Binaria recursiva")
+    ax2.set_title("Detalle búsqueda binaria (1.000 búsquedas)")
+    ax2.set_xlabel("Tamaño del catálogo (n)")
+    ax2.set_ylabel("Tiempo medio (ms)")
+    ax2.grid(True, linestyle="--", alpha=0.5)
+    ax2.legend()
+
+    fig.suptitle("Experimento 1: Búsqueda secuencial vs binaria en el catálogo")
+    fig.tight_layout()
+    ruta = os.path.join(CARPETA_GRAFICAS, "exp1_busqueda_secuencial_vs_binaria.png")
+    fig.savefig(ruta, dpi=140)
+    plt.close(fig)
+    print("Gráfica guardada en:", ruta)
+
+
+# =============================================================================
+# EXPERIMENTO 2: Inserción vs Mergesort sobre ListaDoble
+# =============================================================================
+
+
+def experimento_2_ordenacion_lista() -> None:
+    rng = random.Random(42)
+    casos = ["aleatorio", "ordenado", "inverso"]
+    titulos = {
+        "aleatorio": "Datos aleatorios",
+        "ordenado": "Ya ordenados",
+        "inverso": "Orden inverso",
+    }
+    repeticiones = 3
+    resultados = {}
+
+    c = 0
+    while c < len(casos):
+        caso = casos[c]
+        tiempos_ins = []
+        tiempos_merge = []
+
+        _imprimir_tabla_cabecera(
+            f"EXPERIMENTO 2 ({titulos[caso]}): Inserción vs Mergesort en ListaDoble",
+            [
+                f"{'n':>7}",
+                f"{'Inserción (ms)':>16}",
+                f"{'Merge (ms)':>14}",
+                f"{'Ratio Ins':>12}",
+                f"{'Ratio Merge':>14}",
+            ],
+        )
+
+        idx = 0
+        while idx < len(TAMANOS_BASE):
+            n = TAMANOS_BASE[idx]
+            datos_base = generar_duraciones(n, caso, rng)
+
+            m_ins = []
+            m_merge = []
+            r = 0
+            while r < repeticiones:
+                lista_ins = construir_lista_doble(datos_base)
+                inicio = time.perf_counter()
+                lista_ins.ordenar_insercion(_clave_duracion)
+                m_ins.append((time.perf_counter() - inicio) * 1000.0)
+
+                lista_merge = construir_lista_doble(datos_base)
+                inicio = time.perf_counter()
+                lista_merge.ordenar_merge(_clave_duracion)
+                m_merge.append((time.perf_counter() - inicio) * 1000.0)
+                r = r + 1
+
+            ms_ins = _media(m_ins)
+            ms_merge = _media(m_merge)
+            tiempos_ins.append(ms_ins)
+            tiempos_merge.append(ms_merge)
+
+            if idx == 0:
+                ratio_i = "-"
+                ratio_m = "-"
+            else:
+                ratio_i = f"{ms_ins / tiempos_ins[idx - 1]:.2f}x"
+                ratio_m = f"{ms_merge / tiempos_merge[idx - 1]:.2f}x"
+
+            print(f"{n:>7}{ms_ins:>16.3f}{ms_merge:>14.3f}{ratio_i:>12}{ratio_m:>14}")
+            idx = idx + 1
+
+        resultados[caso] = (tiempos_ins, tiempos_merge)
+        c = c + 1
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8))
+    c = 0
+    while c < len(casos):
+        caso = casos[c]
+        ax = axes[c]
+        tiempos_ins, tiempos_merge = resultados[caso]
+        ax.plot(TAMANOS_BASE, tiempos_ins, marker="o", label="Inserción (F2)")
+        ax.plot(TAMANOS_BASE, tiempos_merge, marker="s", label="Mergesort (F3/D5)")
+        ax.set_title(titulos[caso])
+        ax.set_xlabel("Tamaño de la lista (n)")
+        ax.set_ylabel("Tiempo medio (ms)")
+        ax.grid(True, linestyle="--", alpha=0.5)
+        ax.legend()
+        c = c + 1
+
+    fig.suptitle("Experimento 2: Inserción vs Mergesort sobre ListaDoble")
+    fig.tight_layout()
+    ruta = os.path.join(CARPETA_GRAFICAS, "exp2_insercion_vs_merge_lista.png")
+    fig.savefig(ruta, dpi=140)
+    plt.close(fig)
+    print("Gráfica guardada en:", ruta)
+
+
+
+def main() -> None:
+    asegurar_carpeta_graficas()
+    experimento_1_busquedas()
+    experimento_2_ordenacion_lista()
+
+
+if __name__ == "__main__":
+    main()
