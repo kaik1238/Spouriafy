@@ -1,4 +1,4 @@
-# Análisis de eficiencia (G2) y respuesta teórica (G3)
+# Análisis de eficiencia (G2), respuesta teórica (G3) y ampliacion Quicksort
 
 Resultados obtenidos ejecutando `eficiencia/experimentos.py` con semilla fija (`random.Random(42)`), midiendo con `time.perf_counter()` y repitiendo cada tamaño varias veces para calcular la media.
 
@@ -142,3 +142,47 @@ Se mide el tiempo medio por inserción realizando 600 inserciones consecutivas e
    - El acceso necesario es estrictamente **LIFO** (*Last In, First Out*): el nodo al que debemos volver al pulsar `ANTERIOR` es siempre el **último** que dejamos atrás.
    - Esto coincide exactamente con las operaciones `apilar(nodo)` (al avanzar) y `desapilar()` (al retroceder) de una **Pila** en **O(1)**. Es el mismo mecanismo que usan el botón "Atrás" de un navegador web o la pila de `DESHACER` del propio reproductor.
 
+---
+
+## Ampliación opcional — Quicksort vs Inserción en catálogo (`list`)
+
+Gráfica: `eficiencia/graficas/exp5_quicksort_vs_insercion_array.png`
+
+Se implementó `quicksort_array(v, clave)` con **partición de Hoare** y elección de pivote por **mediana de tres** (`ini`, `mid`, `fin`), sin usar `sorted()` ni `list.sort()`.
+
+- **Importante (estabilidad):** `ordenar_insercion_array` (F1) **sí es estable**, mientras que esta implementación de Quicksort **no es estable** porque los intercambios entre extremos pueden alterar el orden relativo de elementos con la misma clave.
+- **Pivote mediana de tres:** evita que los casos ya ordenado e inverso degeneren en **O(n²)** y en `RecursionError` (manteniendo profundidad de recursión **O(log n)**).
+
+**Datos aleatorios:**
+
+| n | Inserción F1 (ms) | Quicksort (ms) | Ratio Ins | Ratio QS |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 2.818 | 0.294 | - | - |
+| 1000 | 11.515 | 0.625 | 4.09x | 2.13x |
+| 2000 | 47.129 | 1.300 | 4.09x | 2.08x |
+| 4000 | 195.662 | 2.936 | 4.15x | 2.26x |
+| 8000 | 793.051 | 6.174 | 4.05x | 2.10x |
+
+**Datos ya ordenados:**
+
+| n | Inserción F1 (ms) | Quicksort (ms) | Ratio Ins | Ratio QS |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 0.044 | 0.166 | - | - |
+| 1000 | 0.088 | 0.362 | 2.02x | 2.19x |
+| 2000 | 0.164 | 0.755 | 1.86x | 2.08x |
+| 4000 | 0.351 | 1.652 | 2.15x | 2.19x |
+| 8000 | 0.660 | 3.382 | 1.88x | 2.05x |
+
+**Orden inverso:**
+
+| n | Inserción F1 (ms) | Quicksort (ms) | Ratio Ins | Ratio QS |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 5.088 | 0.162 | - | - |
+| 1000 | 21.697 | 0.369 | 4.26x | 2.27x |
+| 2000 | 90.097 | 0.795 | 4.15x | 2.16x |
+| 4000 | 363.800 | 1.692 | 4.04x | 2.13x |
+| 8000 | 1461.820 | 3.636 | 4.02x | 2.15x |
+
+**Conclusión:**
+- En **datos aleatorios** e **inversos**, inserción sigue **O(n²)** (`≈ 4.0x`) y Quicksort sigue **O(n log n)** (`≈ 2.1x - 2.2x`). En `n = 8000`, Quicksort es **~128 veces más rápido** en aleatorio y **~402 veces más rápido** en inverso.
+- En **datos ya ordenados**, inserción mantiene su ventaja de **O(n)** (`0.66 ms` vs `3.38 ms`) y además conserva estabilidad.

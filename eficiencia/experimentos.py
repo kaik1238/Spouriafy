@@ -18,6 +18,7 @@ from algoritmos import (
     busqueda_binaria_rec,
     busqueda_secuencial,
     ordenar_insercion_array,
+    quicksort_array,
 )
 from cancion import Cancion
 from estructuras import ListaDoble
@@ -522,6 +523,99 @@ def experimento_4_insertar_en_medio() -> None:
     print("Gráfica guardada en:", ruta)
 
 
+# =============================================================================
+# EXPERIMENTO 5 (EXTRA): Quicksort vs Inserción sobre el catálogo (list)
+# =============================================================================
+
+
+def experimento_5_quicksort_vs_insercion_array() -> None:
+    rng = random.Random(42)
+    casos = ["aleatorio", "ordenado", "inverso"]
+    titulos = {
+        "aleatorio": "Datos aleatorios",
+        "ordenado": "Ya ordenados",
+        "inverso": "Orden inverso",
+    }
+    repeticiones = 3
+    resultados = {}
+
+    c = 0
+    while c < len(casos):
+        caso = casos[c]
+        t_ins = []
+        t_qs = []
+
+        _imprimir_tabla_cabecera(
+            f"EXPERIMENTO 5 EXTRA ({titulos[caso]}): Inserción (F1) vs Quicksort en array",
+            [
+                f"{'n':>7}",
+                f"{'Inserción (ms)':>16}",
+                f"{'Quicksort (ms)':>16}",
+                f"{'Ratio Ins':>12}",
+                f"{'Ratio QS':>12}",
+            ],
+        )
+
+        idx = 0
+        while idx < len(TAMANOS_BASE):
+            n = TAMANOS_BASE[idx]
+            datos_base = generar_duraciones(n, caso, rng)
+
+            m_ins = []
+            m_qs = []
+            r = 0
+            while r < repeticiones:
+                copia_ins = list(datos_base)
+                inicio = time.perf_counter()
+                ordenar_insercion_array(copia_ins, _clave_duracion)
+                m_ins.append((time.perf_counter() - inicio) * 1000.0)
+
+                copia_qs = list(datos_base)
+                inicio = time.perf_counter()
+                quicksort_array(copia_qs, _clave_duracion)
+                m_qs.append((time.perf_counter() - inicio) * 1000.0)
+                r = r + 1
+
+            ms_ins = _media(m_ins)
+            ms_qs = _media(m_qs)
+            t_ins.append(ms_ins)
+            t_qs.append(ms_qs)
+
+            if idx == 0:
+                ratio_i = "-"
+                ratio_q = "-"
+            else:
+                ratio_i = f"{ms_ins / t_ins[idx - 1]:.2f}x"
+                ratio_q = f"{ms_qs / t_qs[idx - 1]:.2f}x"
+
+            print(f"{n:>7}{ms_ins:>16.3f}{ms_qs:>16.3f}{ratio_i:>12}{ratio_q:>12}")
+            idx = idx + 1
+
+        resultados[caso] = (t_ins, t_qs)
+        c = c + 1
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8))
+    c = 0
+    while c < len(casos):
+        caso = casos[c]
+        ax = axes[c]
+        t_ins, t_qs = resultados[caso]
+        ax.plot(TAMANOS_BASE, t_ins, marker="o", label="Inserción array (F1)")
+        ax.plot(TAMANOS_BASE, t_qs, marker="s", label="Quicksort array (Extra)")
+        ax.set_title(titulos[caso])
+        ax.set_xlabel("Tamaño del catálogo (n)")
+        ax.set_ylabel("Tiempo medio (ms)")
+        ax.grid(True, linestyle="--", alpha=0.5)
+        ax.legend()
+        c = c + 1
+
+    fig.suptitle("Experimento 5 (Extra): Quicksort vs Inserción sobre array (catálogo)")
+    fig.tight_layout()
+    ruta = os.path.join(CARPETA_GRAFICAS, "exp5_quicksort_vs_insercion_array.png")
+    fig.savefig(ruta, dpi=140)
+    plt.close(fig)
+    print("Gráfica guardada en:", ruta)
+
 
 def main() -> None:
     asegurar_carpeta_graficas()
@@ -529,6 +623,7 @@ def main() -> None:
     experimento_2_ordenacion_lista()
     experimento_3_d1_rec_vs_iter()
     experimento_4_insertar_en_medio()
+    experimento_5_quicksort_vs_insercion_array()
 
 
 if __name__ == "__main__":
