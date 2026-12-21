@@ -88,6 +88,68 @@ class TestListaDoble(unittest.TestCase):
         self.assertIs(n2.ant, n1)
         self.revisar_enlaces(lista, ["C001", "C002", "C003"])
 
+    def test_insertar_despues_lista_vacia(self):
+        # primer caso borde de insertar despues cuando no hay nada en la lista
+        lista = ListaDoble()
+        n1 = lista.insertar_despues(None, "C001")
+        self.assertIs(lista.primero, n1)
+        self.assertIs(lista.ultimo, n1)
+        self.revisar_enlaces(lista, ["C001"])
+
+    def test_insertar_despues_del_ultimo(self):
+        # segundo caso borde insertar detras del nodo final y mover ultimo
+        lista = ListaDoble()
+        n1 = lista.insertar_final("C001")
+        n2 = lista.insertar_despues(n1, "C002")
+        self.assertIs(lista.ultimo, n2)
+        self.assertIs(n1.sig, n2)
+        self.assertIs(n2.ant, n1)
+        self.revisar_enlaces(lista, ["C001", "C002"])
+
+    def test_insertar_despues_en_medio(self):
+        # tercer caso borde meter un nodo nuevo entre dos nodos que ya estaban
+        lista = ListaDoble()
+        n1 = lista.insertar_final("C001")
+        n3 = lista.insertar_final("C003")
+        n2 = lista.insertar_despues(n1, "C002")
+        self.assertIs(n1.sig, n2)
+        self.assertIs(n2.ant, n1)
+        self.assertIs(n2.sig, n3)
+        self.assertIs(n3.ant, n2)
+        self.revisar_enlaces(lista, ["C001", "C002", "C003"])
+
+    def test_insertar_despues_errores(self):
+        # miramos que salte error si pasamos un nodo invalido o suelto
+        lista = ListaDoble()
+        suelto = Nodo("C999")
+        with self.assertRaises(ValueError):
+            lista.insertar_despues(suelto, "C001")
+
+        lista.insertar_final("C001")
+        lista.insertar_final("C002")
+        with self.assertRaises(ValueError):
+            lista.insertar_despues(None, "C003")
+        with self.assertRaises(ValueError):
+            lista.insertar_despues(suelto, "C003")
+
+    def test_insertar_en_varias_posiciones(self):
+        # probamos insertar por indice en vacia, al inicio, al final y en medio
+        lista = ListaDoble()
+        lista.insertar_en(0, "C002")
+        lista.insertar_en(0, "C001")
+        lista.insertar_en(2, "C004")
+        lista.insertar_en(2, "C003")
+        self.revisar_enlaces(lista, ["C001", "C002", "C003", "C004"])
+
+    def test_insertar_en_fuera_de_rango(self):
+        # indices negativos o mayores que la longitud deben dar error de indice
+        lista = ListaDoble()
+        lista.insertar_final("C001")
+        with self.assertRaises(IndexError):
+            lista.insertar_en(-1, "C002")
+        with self.assertRaises(IndexError):
+            lista.insertar_en(2, "C002")
+
 
 if __name__ == "__main__":
     unittest.main()
